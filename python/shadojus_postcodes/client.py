@@ -373,9 +373,455 @@ def _crown_country(row):
     return row
 
 
+_MILITARY_MAIL_RE = re.compile(r"^[ADF]PO A[AEP]$")
+
+
+def is_military_mail(row):
+    """US military mail (APO/FPO/DPO AA|AE|AP) is a routing label, not a place."""
+    if not isinstance(row, dict) or row.get("country") != "US":
+        return False
+    return bool(_MILITARY_MAIL_RE.match(str(row.get("place") or "").strip()))
+
+
+isMilitaryMail = is_military_mail
+
+_ORGANISATION_RE = re.compile(
+    r"(?<![^\W_])(?:gmbh|mbh|ag|kg|kgaa|ohg|gbr|se|eg|e\.\s?v|co|ltd|inc|"
+    r"agentur|finanzamt|amtsgericht|landgericht|landratsamt|stadtverwaltung|"
+    r"gemeindeverwaltung|kreisverwaltung|verwaltung|rathaus|versorgungsamt|"
+    r"zollamt|hauptzollamt|klinikum|krankenhaus|sparkasse|kreissparkasse|"
+    r"volksbank|bank|versicherung|krankenkasse|aok|ikk|bkk|telekom|"
+    r"deutsche post|zustellstützpunkt|filiale|verlag|postfach|handelskammer|"
+    r"handwerkskammer|justizvollzugsanstalt|bundesamt|landesamt|ministerium|"
+    r"steuerberater|rechtsanwalt|rechtsanwälte|universität|hochschule|team|"
+    r"stadt|radio|rundfunk|fernsehen|jobcenter|arbeitsagentur|bundesagentur|"
+    r"inkasso|lotto|versand|logistik|kaufhaus|warenhaus|bausparkasse|"
+    r"landesbank|girozentrale|barmer|dak|techniker)(?![^\W_])",
+    re.IGNORECASE | re.UNICODE,
+)
+_OFFICE_WORD_RE = re.compile(
+    r"(?:amt|ämter|gericht|kasse|klinik|kliniken|klinikum|hospital|"
+    r"versicherung|versicherungen|versicherungsanstalt|bibliothek|bücherei|"
+    r"institut|ministerium|staatsminister|werke|anwaltschaft|knappschaft|"
+    r"genossenschaft|gemeinschaft|präsidium|regierung|vertretung|"
+    r"generalvikariat|kirchenrat|landeskirchenstelle|theater|airways|reisen|"
+    r"shop|service|services|systems|club)(?![^\W_])",
+    re.IGNORECASE | re.UNICODE,
+)
+
+
+def _is_firm_form(name):
+    stripped = re.sub(r"[A-ZÄÖÜ][a-zäöüß]+", "", name)
+    if re.search(r"[A-ZÄÖÜ]{3,}", stripped):
+        return True
+    if re.search(r"[\d&+]", name):
+        return True
+    if any(ch.isalpha() for ch in name) and name == name.lower():
+        return True
+    return False
+
+
+def is_bulk_recipient(row):
+    """German bulk recipient: accuracy 0 and a firm/office name. Yields to real places in nearest()."""
+    if not isinstance(row, dict) or row.get("country") != "DE" or int(row.get("accuracy") or 0):
+        return False
+    name = str(row.get("place") or "").strip()
+    return bool(_ORGANISATION_RE.search(name) or _OFFICE_WORD_RE.search(name) or _is_firm_form(name))
+
+
+isBulkRecipient = is_bulk_recipient
+
+
+# ── Free-text parse() ────────────────────────────────────────────────────────
+
+_PREFIXES = {}
+
+
+def _add_prefix(prefix, items):
+    cur = _PREFIXES.setdefault(prefix, [])
+    for cc in (items if isinstance(items, (list, tuple)) else [items]):
+        if cc not in cur:
+            cur.append(cc)
+
+
+for _cc in _FORMATS:
+    _add_prefix(_cc, _cc)
+
+for _pfx, _lst in {
+    "D": "DE", "A": "AT", "F": "FR", "I": "IT", "B": "BE", "L": "LU", "E": "ES", "P": "PT",
+    "S": "SE", "N": "NO", "FIN": "FI", "H": "HU", "SLO": "SI", "IRL": "IE", "EST": "EE",
+    "USA": "US", "CDN": "CA", "AUS": "AU", "FL": "LI", "RSM": "SM", "V": "VA", "AND": "AD",
+    "M": "MT", "SRB": "RS", "MNE": "ME", "BIH": "BA", "NMK": "MK", "RUS": "RU", "UK": "GB",
+    "GBZ": "GI", "GBG": "GG", "GBJ": "JE", "GBM": "IM", "J": "JP", "IND": "IN", "MEX": "MX",
+    "RA": "AR", "RCH": "CL", "ET": ["EG", "ET"], "CL": ["CL", "LK"],
+    "DEU": "DE", "AUT": "AT", "CHE": "CH", "FRA": "FR", "ITA": "IT", "ESP": "ES", "PRT": "PT",
+    "NLD": "NL", "BEL": "BE", "LUX": "LU", "POL": "PL", "CZE": "CZ", "DNK": "DK", "SWE": "SE",
+    "NOR": "NO", "HUN": "HU", "SVK": "SK", "SVN": "SI", "HRV": "HR", "GRC": "GR", "LVA": "LV",
+    "LTU": "LT", "GBR": "GB", "CAN": "CA", "NZL": "NZ", "JPN": "JP", "BRA": "BR", "ARG": "AR",
+    "CHN": "CN", "ROU": "RO", "BGR": "BG", "UKR": "UA", "TUR": "TR", "ISL": "IS", "MLT": "MT",
+    "CYP": "CY",
+}.items():
+    _add_prefix(_pfx, _lst)
+
+_US_STATES = frozenset(
+    "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH "
+    "NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split()
+)
+_AU_STATES = {
+    "NSW": [(1000, 2599), (2619, 2899), (2921, 2999)],
+    "ACT": [(200, 299), (2600, 2618), (2900, 2920)],
+    "VIC": [(3000, 3999), (8000, 8999)],
+    "QLD": [(4000, 4999), (9000, 9999)],
+    "SA": [(5000, 5999)],
+    "WA": [(6000, 6999)],
+    "TAS": [(7000, 7999)],
+    "NT": [(800, 999)],
+}
+_CA_PROVINCES = {
+    "NL": "A", "NS": "B", "PE": "C", "NB": "E", "QC": "GHJ", "ON": "KLMNP",
+    "MB": "R", "SK": "S", "AB": "T", "BC": "V", "NT": "X", "NU": "X", "YT": "Y",
+}
+_BM_AREAS = frozenset("CR DD DV FL GE HM HS MA PG SB SN WK".split())
+_MT_SET = frozenset(MT_LOCALITIES)
+_CONNECTORS = frozenset(
+    "de del la las los el di da du des of von van am an im in bei le les".split()
+)
+_POSTAL_LABELS = frozenset(
+    "plz postleitzahl postcode postalcode zip zipcode cp cep npa cap pc tk psc".split()
+)
+_STOP = frozenset(
+    "a an and at by for from in near of on or the to with am auf aus bei das dem den der des "
+    "die ein eine im mit nahe und von vom zu zum zur plz postleitzahl postcode zip cp cep de "
+    "la le les du en el los del di da van het een et y e".split()
+)
+
+_DASH = r"[-\u2010-\u2014]"
+_B_BEFORE = r"(?<![^\W_])"
+_B_AFTER = r"(?![^\W_])"
+_D_BEFORE = rf"(?<!\d)(?<!\d{_DASH})"
+_D_AFTER = rf"(?!{_DASH}?\d)"
+_OVERSEAS = r"FIQQ|SIQQ|BBND|PCRN|TKCA|STHL|ASCN|TDCU"
+
+_DETECTORS = [
+    {"cls": "distinct", "shape": "full", "re": re.compile(rf"{_B_BEFORE}(?:{_OVERSEAS}) ?1ZZ{_B_AFTER}", re.I | re.U)},
+    {"cls": "distinct", "shape": "extended", "kind": "eircode", "re": re.compile(rf"{_B_BEFORE}(?:D6W|[AC-FHKNPRTV-Y]\d{{2}}) ?(?=[AC-FHKNPRTV-Y0-9]{{0,3}}[AC-FHKNPRTV-Y])[AC-FHKNPRTV-Y0-9]{{4}}{_B_AFTER}", re.I | re.U)},
+    {"cls": "distinct", "shape": "full", "re": re.compile(rf"{_B_BEFORE}[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPR-TV-Z] ?\d[ABCEGHJ-NPR-TV-Z]\d{_B_AFTER}", re.I | re.U)},
+    {"cls": "distinct", "shape": "full", "gb": True, "re": re.compile(rf"{_B_BEFORE}(?:GIR ?0AA|([A-Z]{{1,2}})\d[A-Z\d]? ?\d[A-Z]{{2}}){_B_AFTER}", re.I | re.U)},
+    {"cls": "distinct", "shape": "extended", "kind": "cpa", "re": re.compile(rf"{_B_BEFORE}[A-HJ-NP-Z]\d{{4}}[A-Z]{{3}}{_B_AFTER}", re.I | re.U)},
+    {"cls": "distinct", "shape": "extended", "kind": "mt-full", "mt": True, "re": re.compile(rf"{_B_BEFORE}([A-Z]{{3}}) ?\d{{4}}{_B_AFTER}", re.I | re.U)},
+    {"cls": "distinct", "shape": "full", "nl": True, "re": re.compile(rf"{_B_BEFORE}\d{{4}} ?([A-Z]{{2}}){_B_AFTER}", re.I | re.U)},
+    {"cls": "distinct", "shape": "full", "glued": True, "re": re.compile(rf"{_B_BEFORE}(?:(AD|HT|LV|MD|AZ|AI|L)(?: ?{_DASH} ?| )?(\d{{3,4}})|(BB|VG)(\d{{4,5}})|NRU ?68){_B_AFTER}", re.I | re.U)},
+    {"cls": "distinct", "shape": "extended", "kind": "zip+4", "re": re.compile(rf"{_D_BEFORE}\d{{5}}{_DASH}\d{{4}}{_D_AFTER}", re.U)},
+    {"cls": "distinct", "shape": "full", "re": re.compile(rf"{_D_BEFORE}(?:\d{{2}}{_DASH}\d{{3}}|\d{{3}}{_DASH}\d{{4}}|\d{{4}}{_DASH}\d{{3}}|\d{{5}}{_DASH}\d{{3}}){_D_AFTER}", re.U)},
+    {"cls": "distinct", "shape": "full", "re": re.compile(r"(?<!\d)(?<!\d-)\d{3} \d{2}(?![ -]?\d)", re.U)},
+    {"cls": "distinct", "shape": "digits", "cedex": True, "re": re.compile(rf"{_D_BEFORE}\d{{5,9}}{_D_AFTER}", re.U)},
+    {"cls": "short", "shape": "digits", "re": re.compile(rf"{_D_BEFORE}\d{{3,4}}{_D_AFTER}", re.U)},
+    {"cls": "partial", "shape": "partial", "re": re.compile(rf"{_B_BEFORE}([A-Z]{{1,3}})(\d[A-Z\d]?|\d{{2}})?(?: (\d{{1,2}}|[A-Z]{{2}}))?{_B_AFTER}", re.I | re.U)},
+]
+
+_CEDEX_AFTER_RE = re.compile(r"^((?:[\s,]+[^\W\d_'\u2019-]+){0,3}?)[\s,]*(cedex)(?:[\s]*(\d{1,2}))?(?![^\W_])", re.I | re.U)
+_PREFIX_BEFORE_RE = re.compile(rf"(^|[\s,;(\u00B7|/])([A-Za-z]{{1,3}})(\s*{_DASH}\s*|\s+)$", re.U)
+_REGION_BEFORE_RE = re.compile(r"(^|[\s,;(\u00B7|/])([A-Z]{2,3})(\s+)$", re.U)
+_TOKEN_RE = re.compile(r'[^\s,;:/()\[\]{}"\u201C\u201D\u201E\u00AB\u00BB!?\u00B7|]+', re.U)
+
+
+def _place_text(value):
+    s = unicodedata.normalize("NFKD", str(value or "")).lower().replace("ß", "ss")
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return [p for p in re.split(r"[^\w]+", s) if p]
+
+
+def _partial_kind(text):
+    s = spelled(text)
+    if s in _MT_SET:
+        return "mt-locality"
+    m = re.match(r"^([A-Z]{2}) ?(\d{2}|[A-Z]{2})$", s)
+    if m and m.group(1) in _BM_AREAS:
+        return "bm"
+    if re.match(r"^(?:D6W|[AC-FHKNPRTV-Y]\d{2})$", s):
+        return "ie-routing-key"
+    if re.match(r"^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPR-TV-Z]$", s):
+        return "ca-fsa"
+    m = re.match(r"^([A-Z]{1,2})\d[A-Z\d]?( \d)?$", s)
+    if m and m.group(1) in _GB_AREAS:
+        return "gb-sector" if m.group(2) else "gb-district"
+    return ""
+
+
+def _region_countries(abbr, code):
+    out = []
+    n = normalise(code)
+    if abbr in _US_STATES and plausible(code, "US"):
+        out.append("US")
+    if abbr in _AU_STATES and re.match(r"^\d{3,4}$", n):
+        num = int(n)
+        if any(lo <= num <= hi for lo, hi in _AU_STATES[abbr]):
+            out.append("AU")
+    if abbr in _CA_PROVINCES and plausible(code, "CA") and n and n[0] in _CA_PROVINCES[abbr]:
+        out.append("CA")
+    return out
+
+
+def _blank(text, ranges):
+    chars = list(text)
+    for s, e in ranges:
+        for idx in range(max(0, s), min(len(chars), e)):
+            chars[idx] = " "
+    return "".join(chars)
+
+
+def _tokens(text):
+    return [{"start": m.start(), "end": m.end(), "text": m.group(0)} for m in _TOKEN_RE.finditer(text)]
+
+
+def parse(raw):
+    """Extract a postcode and country hint from free text (e.g. 'D-80331 München', 'Sydney NSW 2000')."""
+    text = unicodedata.normalize("NFKC", str(raw or "")).strip()[:80]
+    result = {
+        "raw": text, "code": "", "codes": [], "hints": [], "countryHint": "",
+        "hintSource": "", "placeWords": [], "weak": False, "shape": "", "kind": "", "rest": text,
+    }
+    if not text:
+        return result
+
+    found = []
+    for prio, det in enumerate(_DETECTORS):
+        pos = 0
+        while pos <= len(text):
+            m = det["re"].search(text, pos)
+            if not m:
+                break
+            start, end, match_raw = m.start(), m.end(), m.group(0)
+            pos = start + 1
+            if not match_raw:
+                continue
+            hit = {
+                "start": start, "end": end, "raw": match_raw, "cls": det["cls"],
+                "shape": det["shape"], "kind": det.get("kind", ""), "prio": prio,
+                "spans": [], "hints": [], "hintSource": "", "code": "",
+                "nlLower": False, "nlWord": False, "lower": False,
+                "prefixSpan": None, "regionSpan": None, "countrySpan": None,
+            }
+            if det.get("gb") and m.group(1) and m.group(1).upper() not in _GB_AREAS:
+                continue
+            if det.get("mt") and m.group(1).upper() not in _MT_SET:
+                continue
+            if det.get("nl"):
+                letters = m.group(1)
+                if letters.upper() in ("SA", "SD", "SS"):
+                    continue
+                hit["nlLower"] = letters != letters.upper()
+                hit["nlWord"] = letters != letters.upper() and letters != letters.lower()
+            if det.get("glued"):
+                letters = m.group(1) or m.group(3)
+                digits = m.group(2) if m.group(1) else m.group(4)
+                if letters:
+                    cc_map = {"AD": "AD", "HT": "HT", "LV": "LV", "MD": "MD", "AZ": "AZ", "AI": "AI", "L": "LU", "BB": "BB", "VG": "VG"}
+                    cc = cc_map[letters.upper()]
+                    if not plausible(digits, cc):
+                        continue
+                    hit["code"] = digits
+                    hit["hints"] = [cc]
+                else:
+                    hit["code"] = "NRU68"
+                    hit["hints"] = ["NR"]
+                hit["hintSource"] = "format"
+            if det["cls"] == "partial":
+                kind = _partial_kind(match_raw)
+                if not kind and " " in match_raw:
+                    first_part = match_raw.split(" ")[0]
+                    kind = _partial_kind(first_part)
+                    if kind:
+                        hit["raw"] = first_part
+                        hit["end"] = start + len(first_part)
+                if not kind:
+                    continue
+                hit["kind"] = kind
+                hit["lower"] = hit["raw"] != hit["raw"].upper()
+                if kind == "bm":
+                    hit["shape"] = "full"
+                    hit["kind"] = ""
+            if det.get("cedex") and re.match(r"^\d{5}$", match_raw):
+                after = _CEDEX_AFTER_RE.match(text[end:])
+                if after:
+                    c_rel = re.search(r"cedex", after.group(0)[len(after.group(1)):], re.I).start()
+                    c_start = end + len(after.group(1)) + c_rel
+                    c_end = end + len(after.group(0))
+                    hit["code"] = f"{match_raw} CEDEX{f' {after.group(3)}' if after.group(3) else ''}"
+                    hit["shape"] = "extended"
+                    hit["kind"] = "cedex"
+                    hit["spans"].append((c_start, c_end, "cedex"))
+            found.append(hit)
+
+    found.sort(key=lambda h: (-(h["end"] - h["start"]), h["prio"], h["start"]))
+    taken = []
+    hits = []
+    for hit in found:
+        ranges = [(hit["start"], hit["end"])] + [(s, e) for s, e, _ in hit["spans"]]
+        if any(s < te and e > ts for s, e in ranges for ts, te in taken):
+            continue
+        taken.extend(ranges)
+        hits.append(hit)
+    hits.sort(key=lambda h: h["start"])
+
+    for hit in hits:
+        hit["code"] = hit["code"] or spelled(hit["raw"])
+        before = _PREFIX_BEFORE_RE.search(text[:hit["start"]])
+        if before and not hit["hints"]:
+            prefix = before.group(2)
+            has_dash = bool(re.search(_DASH, before.group(3)))
+            p_start = hit["start"] - len(before.group(2)) - len(before.group(3))
+            pre_chunk = re.sub(r".*[,;(\u00B7|/]", "", text[:p_start], flags=re.S)
+            if has_dash or (prefix == prefix.upper() and re.match(r"^[\s,;(\u00B7|/]*$", pre_chunk)):
+                lst = [cc for cc in _PREFIXES.get(prefix.upper(), []) if plausible(hit["code"], cc)]
+                if lst:
+                    hit["hints"] = lst
+                    hit["hintSource"] = (
+                        "format"
+                        if all(_STORED_PREFIX.get(cc) and normalise(_STORED_PREFIX[cc]) == prefix.upper() for cc in lst)
+                        else "prefix"
+                    )
+                    hit["prefixSpan"] = (p_start, hit["start"], "prefix")
+        if not hit["hints"]:
+            reg = _REGION_BEFORE_RE.search(text[:hit["start"]])
+            if reg:
+                lst = _region_countries(reg.group(2), hit["code"])
+                if len(lst) == 1:
+                    r_end = hit["start"] - len(reg.group(3))
+                    hit["hints"] = lst
+                    hit["hintSource"] = "country-word"
+                    hit["regionSpan"] = (r_end - len(reg.group(2)), r_end, "country")
+
+    def _with_prefix(h):
+        sp = [(h["start"], h["end"])]
+        if h["prefixSpan"]:
+            sp.append((h["prefixSpan"][0], h["prefixSpan"][1]))
+        if h["regionSpan"]:
+            sp.append((h["regionSpan"][0], h["regionSpan"][1]))
+        sp.extend((s, e) for s, e, _ in h["spans"])
+        return sp
+
+    all_hit_ranges = [r for h in hits for r in _with_prefix(h)]
+    free_for_country = _blank(text, all_hit_ranges)
+    free_words = [t for t in _tokens(free_for_country) if any(ch.isalpha() for ch in t["text"])]
+
+    def _country_word_for(h):
+        left_bound = h["prefixSpan"][0] if h["prefixSpan"] else (h["regionSpan"][0] if h["regionSpan"] else h["start"])
+        left = [t for t in free_words if t["end"] <= left_bound][-4:]
+        right = [t for t in free_words if t["start"] >= h["end"] and not any(t["start"] < e and t["end"] > s for s, e, _ in h["spans"])][:4]
+        best = None
+        for is_left, side in ((True, left), (False, right)):
+            for length in range(min(4, len(side)), 0, -1):
+                for idx in range(len(side) - length + 1):
+                    run = side[idx:idx + length]
+                    joined = " ".join(t["text"] for t in run)
+                    sl = _slim(joined)
+                    if len(sl) < 4 and joined != joined.upper():
+                        continue
+                    if idx > 0 and side[idx - 1]["text"].lower() in _CONNECTORS:
+                        continue
+                    cc = country_code(joined)
+                    if not cc or not plausible(h["code"], cc):
+                        continue
+                    if h["hints"] and not any(family_of(x) == family_of(cc) for x in h["hints"]):
+                        continue
+                    dist = (len(side) - (idx + length)) if is_left else idx
+                    if len(sl) <= 3 and dist > 0:
+                        continue
+                    if not best or length > best["len"] or (length == best["len"] and dist < best["dist"]):
+                        best = {"cc": cc, "len": length, "dist": dist, "start": run[0]["start"], "end": run[-1]["end"]}
+        return best
+
+    chosen = []
+    weaks = []
+    for hit in hits:
+        cw = _country_word_for(hit)
+        if cw:
+            hit["countrySpan"] = (cw["start"], cw["end"], "country")
+            if not hit["hints"]:
+                hit["hints"] = [cw["cc"]]
+                hit["hintSource"] = "country-word"
+        extra = [(hit["countrySpan"][0], hit["countrySpan"][1])] if hit["countrySpan"] else []
+        alone = bool(re.match(r"^[\s,;.\u00B7|/]*$", _blank(text, _with_prefix(hit) + extra)))
+        short_area = hit["cls"] == "partial" and not hit["hints"] and bool(re.match(r"^[A-Z]\d$", normalise(hit["raw"])))
+        if (hit["cls"] == "distinct" and not hit["nlLower"]) or ((alone or hit["hints"]) and not hit["nlWord"] and not short_area):
+            chosen.append(hit)
+            continue
+        if hit["nlLower"]:
+            hit["cls"] = "short"
+            hit["raw"] = hit["raw"][:4]
+            hit["code"] = hit["raw"]
+            hit["end"] = hit["start"] + 4
+            hit["shape"] = "digits"
+            hit["kind"] = ""
+            weaks.append(hit)
+        elif hit["cls"] == "short" or (hit["cls"] == "partial" and not hit["lower"]):
+            weaks.append(hit)
+
+    for hit in chosen:
+        if hit["hints"]:
+            continue
+        fams = {family_of(cc) for cc in _FORMATS if form_of(hit["code"], cc, strict=True)}
+        if len(fams) == 1 and hit["cls"] != "short" and hit["shape"] != "digits":
+            hit["hints"] = sorted(fams)
+            hit["hintSource"] = "format"
+
+    edge_weak = next(
+        (h for h in weaks if re.match(r"^[\s\W]*$", text[:h["start"]]) or re.match(r"^[\s\W]*$", text[h["end"]:])),
+        None,
+    )
+    main = chosen[-1] if chosen else (edge_weak or (weaks[0] if weaks else None))
+    if not main:
+        return result
+
+    result["weak"] = not bool(chosen)
+    result["code"] = main["code"]
+    seen_codes = []
+    for h in chosen:
+        if h["code"] not in seen_codes:
+            seen_codes.append(h["code"])
+    result["codes"] = seen_codes
+    result["hints"] = list(main["hints"])
+    result["countryHint"] = result["hints"][0] if len(result["hints"]) == 1 else ""
+    result["hintSource"] = main["hintSource"] if result["hints"] else ""
+    result["shape"] = "extended" if main["shape"] == "digits" and main["kind"] else main["shape"]
+    result["kind"] = main["kind"] or (_partial_kind(main["raw"]) if main["cls"] == "partial" else "")
+
+    spans = []
+    for h in ([main] if result["weak"] else chosen):
+        spans.append((h["start"], h["end"], "code"))
+        if h["prefixSpan"]:
+            spans.append(h["prefixSpan"])
+        if h["regionSpan"]:
+            spans.append(h["regionSpan"])
+        if h["countrySpan"]:
+            spans.append(h["countrySpan"])
+        spans.extend(h["spans"])
+
+    drop_code = not result["weak"]
+    used_ranges = [(s, e) for s, e, tp in spans if tp != "code" or drop_code]
+    free_after = _blank(text, used_ranges)
+    code_starts = [s for s, _, tp in spans if tp == "code"]
+    kept = []
+    for tok in _tokens(free_after):
+        touching = any(cs >= tok["end"] and re.match(rf"^[\s{_DASH}]*$", text[tok["end"]:cs]) for cs in code_starts)
+        if drop_code and touching and (_slim(tok["text"]) in _POSTAL_LABELS or re.match(r"^[A-Za-z]$", tok["text"])):
+            continue
+        kept.append(tok["text"])
+    result["rest"] = " ".join(kept)
+
+    place = []
+    for tok in _tokens(_blank(text, [(s, e) for s, e, _ in spans])):
+        for w in _place_text(tok["text"]):
+            if len(w) > 1 and not w.isdigit() and w not in _STOP and w not in place:
+                place.append(w)
+    result["placeWords"] = place
+    return result
+
+
 def _format_match(row):
     p = precision_of(row.get("precision", ""))
-    return {
+    out = {
         "country": row["country"],
         "code": row["code"],
         "place": row.get("place", ""),
@@ -383,12 +829,16 @@ def _format_match(row):
         "district": row.get("district", ""),
         "lat": row.get("lat"),
         "lng": row.get("lng"),
+        "approximate": True,
         "accuracy": row.get("accuracy", 0),
         "precision": row.get("precision", "postcode-area"),
         "source": row.get("source", ""),
         "countryName": country_name(row["country"]),
         "precisionNote": p.get("note", ""),
     }
+    if is_bulk_recipient(row):
+        out["bulkRecipient"] = True
+    return out
 
 
 class PostcodeDirectory:
@@ -515,10 +965,17 @@ class PostcodeDirectory:
 
         candidates = []
         for r in raw_rows:
+            if is_military_mail(r):
+                continue
+            prec = precision_of(r.get("precision", ""))
+            if prec.get("point") is False:
+                continue
             try:
                 r_lat = float(r["lat"])
                 r_lng = float(r["lng"])
             except (ValueError, TypeError):
+                continue
+            if not (math.isfinite(r_lat) and math.isfinite(r_lng) and -90 <= r_lat <= 90 and -180 <= r_lng <= 180):
                 continue
             dist = distance_km(la, lo, r_lat, r_lng)
             if dist <= radius:
@@ -527,8 +984,21 @@ class PostcodeDirectory:
         if not candidates:
             return {"status": "not_found", "country": cc, "matches": []}
 
-        candidates.sort(key=lambda item: item[0])
-        best_dist, best_row = candidates[0]
+        # German bulk recipients and rank-0 special/former rows yield to any real place in the radius.
+        places = [
+            (d, r) for d, r in candidates
+            if not is_bulk_recipient(r) and precision_of(r.get("precision", "")).get("rank", 0) > 0
+        ]
+        ranked = sorted(places if places else candidates, key=lambda item: item[0])
+        best_dist, best_row = ranked[0]
+
+        # An unplaced German row (accuracy 0) yields to a located German row within 1 km (or 1.5x distance).
+        if best_row.get("country") == "DE" and not int(best_row.get("accuracy") or 0):
+            for d, r in ranked:
+                if r.get("country") == "DE" and int(r.get("accuracy") or 0) > 0 and d <= max(1.0, best_dist * 1.5):
+                    best_dist, best_row = d, r
+                    break
+
         m = _format_match(best_row)
         m["km"] = round(best_dist, 3)
         return {"status": "ok", "country": cc, "matches": [m]}

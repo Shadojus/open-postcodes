@@ -19,6 +19,9 @@ import shadojus_postcodes as pc  # noqa: E402
 from shadojus_postcodes import (  # noqa: E402
     PostcodeDirectory,
     validate,
+    parse,
+    is_bulk_recipient,
+    is_military_mail,
     normalise,
     spelled,
     parent_of,
@@ -313,6 +316,85 @@ class TestPostcodes(unittest.TestCase):
 
         cov_de = self.directory.coverage("DE")
         self.assertGreater(cov_de["rows"], 0)
+
+    def test_21_parse_free_text(self):
+        """21. parse() extracts postcode and country hints from free text."""
+        r_de = parse("D-80331 München")
+        self.assertEqual(r_de["code"], "80331")
+        self.assertEqual(r_de["countryHint"], "DE")
+        self.assertEqual(r_de["hintSource"], "prefix")
+        self.assertEqual(r_de["rest"], "München")
+
+        r_au = parse("Sydney NSW 2000")
+        self.assertEqual(r_au["code"], "2000")
+        self.assertEqual(r_au["countryHint"], "AU")
+        self.assertEqual(r_au["rest"], "Sydney")
+
+        r_gb = parse("London SW1A 1AA")
+        self.assertEqual(r_gb["code"], "SW1A 1AA")
+        self.assertEqual(r_gb["countryHint"], "GB")
+
+        r_us = parse("Beverly Hills CA 90210-1234")
+        self.assertEqual(r_us["code"], "90210-1234")
+        self.assertEqual(r_us["countryHint"], "US")
+
+        r_none = parse("no postcode here")
+        self.assertEqual(r_none["code"], "")
+
+    def test_22_bulk_recipient_and_military_mail_filtering(self):
+        """22. DE bulk recipients yield and US military mail is excluded in nearest()."""
+        self.assertTrue(is_bulk_recipient({"country": "DE", "accuracy": 0, "place": "Finanzamt Berlin"}))
+        self.assertTrue(is_bulk_recipient({"country": "DE", "accuracy": 0, "place": "Stadtsparkasse München"}))
+        self.assertFalse(is_bulk_recipient({"country": "DE", "accuracy": 4, "place": "Finanzamt Berlin"}))
+        self.assertFalse(is_bulk_recipient({"country": "DE", "accuracy": 0, "place": "Kleinhausen"}))
+        self.assertTrue(is_military_mail({"country": "US", "place": "APO AE"}))
+        self.assertFalse(is_military_mail({"country": "US", "place": "Beverly Hills"}))
+
+        # Finanzamt Berlin (10891) is at exact (52.5320, 13.3845), 10115 Berlin is 0.03 km away.
+        res = self.directory.nearest(52.5320, 13.3845)
+        self.assertEqual(res["status"], "ok")
+        self.assertEqual(res["matches"][0]["code"], "10115")
+
+        # US military mail rows in a custom DB must never be returned by nearest()
+        with tempfile.NamedTemporaryFile(suffix=".sqlite", delete=False) as f:
+            temp_db = f.name
+        try:
+            conn = sqlite3.connect(temp_db)
+            conn.execute("CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);")
+            conn.execute("""CREATE TABLE postal (
+                country TEXT NOT NULL, code TEXT NOT NULL, normalized TEXT NOT NULL,
+                place TEXT NOT NULL, region TEXT NOT NULL DEFAULT '', district TEXT NOT NULL DEFAULT '',
+                lat REAL, lng REAL, accuracy INTEGER NOT NULL DEFAULT 0,
+                source TEXT NOT NULL, precision TEXT NOT NULL DEFAULT 'postcode-area'
+            );""")
+            conn.execute(
+                "INSERT INTO postal VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                ("US", "09012", "09012", "APO AE", "Armed Forces Europe", "", 49.44, 7.60, 4, "geonames-postal", "postcode-area"),
+            )
+            conn.commit()
+            conn.close()
+            with PostcodeDirectory(path=temp_db) as d:
+                r = d.nearest(49.44, 7.60)
+                self.assertEqual(r["status"], "not_found")
+        finally:
+            if os.path.exists(temp_db):
+                os.unlink(temp_db)
+
+    def test_23_cli_comma_reverse_parse_and_leading_json(self):
+        """23. CLI supports comma coords, reverse alias, parse, and --json before command."""
+        p1 = subprocess.run(
+            [sys.executable, "-m", "shadojus_postcodes", "--json", "reverse", "48.8566,2.3522"],
+            capture_output=True, text=True, cwd=str(PYTHON_DIR),
+        )
+        self.assertEqual(p1.returncode, 0, p1.stderr)
+        self.assertEqual(json.loads(p1.stdout)["matches"][0]["country"], "FR")
+
+        p2 = subprocess.run(
+            [sys.executable, "-m", "shadojus_postcodes", "parse", "D-80331 München", "--json"],
+            capture_output=True, text=True, cwd=str(PYTHON_DIR),
+        )
+        self.assertEqual(p2.returncode, 0, p2.stderr)
+        self.assertEqual(json.loads(p2.stdout)["countryHint"], "DE")
 
 
 if __name__ == "__main__":

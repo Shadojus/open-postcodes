@@ -12,7 +12,7 @@
  *   open-postcodes --mcp
  * Global: --json, --db <file.sqlite>, --seed (ignore a built database). */
 import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createPostcodeDirectory, validate, parse, VERSION, DEFAULT_DB, FORMATS, countryCode, countryName } from './index.mjs';
 
 const HELP = `open-postcodes ${VERSION} — global postal grammar and local postcode directory
@@ -22,7 +22,8 @@ Usage:
   open-postcodes locate <code> [--country CC]
   open-postcodes validate <code> <country>
   open-postcodes parse "<free text>"
-  open-postcodes nearest <lat> <lng> [--country CC] [--max-km N]
+  open-postcodes nearest <lat> <lng> | <lat>,<lng> [--country CC] [--max-km N]
+  open-postcodes reverse <lat> <lng> | <lat>,<lng> [--country CC] [--max-km N]
   open-postcodes countries [--system own|shared|none]
   open-postcodes country <cc>
   open-postcodes export-csv [odbl] [--out file.csv]
@@ -34,12 +35,14 @@ Postal points are approximate location aids, never proof of a deliverable addres
 
 export function parseArgs(argv) {
   const opts = { _: [] };
+  const BOOL = new Set(['json', 'mcp', 'seed', 'help', 'version']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a.startsWith('--')) {
+    if (a === '--') { opts._.push(...argv.slice(i + 1)); break; }
+    if (a.startsWith('--') && a.length > 2) {
       const [key, inline] = a.slice(2).split(/=(.*)/s);
       const name = key.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-      if (['json', 'mcp', 'seed', 'help', 'version'].includes(name)) opts[name] = true;
+      if (BOOL.has(name)) opts[name] = inline === undefined ? true : !['false', '0', 'no'].includes(inline.toLowerCase());
       else opts[name] = inline ?? argv[++i];
     } else opts._.push(a);
   }
@@ -88,8 +91,16 @@ export async function main(argv = process.argv.slice(2), { stdout = process.stdo
       return r.code ? 0 : 1;
     }
     case 'nearest': case 'reverse': {
-      if (rest.length < 2) return bad('nearest needs <lat> <lng>');
-      const r = d().nearest(rest[0], rest[1], { country: opts.country, maxKm: opts.maxKm });
+      let lat, lng;
+      if (rest.length >= 1 && String(rest[0]).includes(',')) {
+        const parts = String(rest[0]).split(',');
+        lat = parts[0]?.trim();
+        lng = (parts[1] && parts[1].trim()) ? parts[1].trim() : rest[1];
+      } else {
+        [lat, lng] = rest;
+      }
+      if (lat == null || lat === '' || lng == null || lng === '') return bad('nearest needs <lat> <lng> or <lat>,<lng>');
+      const r = d().nearest(lat, lng, { country: opts.country, maxKm: opts.maxKm });
       print(r, (x) => (x.matches.length ? x.matches.map(fmtMatch).join('\n') : x.status));
       return r.status === 'ok' ? 0 : r.status === 'not_found' || r.status === 'unavailable' ? 1 : 2;
     }
@@ -129,7 +140,9 @@ function openDir(opts) {
   return createPostcodeDirectory({ file: opts.db || DEFAULT_DB, seedOnly: !!opts.seed });
 }
 
-const invoked = (() => {
-  try { return !!process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url)); } catch { return false; }
+const isMain = (() => {
+  try {
+    return !!process.argv[1] && pathToFileURL(fs.realpathSync(process.argv[1])).href === pathToFileURL(fs.realpathSync(fileURLToPath(import.meta.url))).href;
+  } catch { return false; }
 })();
-if (invoked) main().then((code) => { process.exitCode = code; }, (error) => { process.stderr.write(`open-postcodes: ${error?.message || error}\n`); process.exitCode = 3; });
+if (isMain) main().then((code) => { process.exitCode = code; }, (error) => { process.stderr.write(`open-postcodes: ${error?.message || error}\n`); process.exitCode = 3; });

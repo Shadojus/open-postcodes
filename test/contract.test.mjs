@@ -276,6 +276,11 @@ test('CLI: lookup, validate, parse, nearest, countries, export-csv, help', () =>
   assert.equal(run('validate', '1234', 'DE').status, 1);
   assert.equal(JSON.parse(run('parse', 'Sydney NSW 2000', '--json').stdout).countryHint, 'AU');
   assert.match(run('nearest', '48.8566', '2.3522').stdout, /FR 75001/);
+  assert.match(run('nearest', '48.8566,2.3522').stdout, /FR 75001/);
+  assert.match(run('reverse', '48.8566,2.3522').stdout, /FR 75001/);
+  assert.match(run('reverse', '48.8566', '2.3522').stdout, /FR 75001/);
+  assert.equal(JSON.parse(run('--json', 'lookup', '10115', '--country', 'DE').stdout).matches[0].place, 'Berlin');
+  assert.equal(JSON.parse(run('lookup', '--json', '10115', '--country', 'DE').stdout).matches[0].place, 'Berlin');
   assert.equal(JSON.parse(run('countries', '--system', 'none', '--json').stdout).count, 52);
   assert.match(run('country', 'Isle of Man').stdout, /shares GB/);
   assert.match(run('export-csv', 'odbl').stdout, /osm-postal/);
@@ -317,4 +322,16 @@ test('MCP (stdio): newline-delimited JSON-RPC through the CLI', async () => {
   assert.equal(replies[0].result.serverInfo.name, 'open-postcodes');
   assert.equal(replies[1].error.code, -32700);
   assert.equal(replies[2].result.structuredContent.valid, true);
+});
+
+test('MCP (direct entrypoint): node src/mcp.mjs starts via isMain guard', async () => {
+  const mcpPath = path.join(root, 'src', 'mcp.mjs');
+  const child = spawn(process.execPath, [mcpPath], { cwd: root, stdio: ['pipe', 'pipe', 'pipe'] });
+  let out = '';
+  child.stdout.on('data', (chunk) => { out += chunk; });
+  child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: PROTOCOL_VERSION } })}\n`);
+  child.stdin.end();
+  await new Promise((resolve) => child.on('close', resolve));
+  const reply = JSON.parse(out.trim());
+  assert.equal(reply.result.serverInfo.name, 'open-postcodes');
 });

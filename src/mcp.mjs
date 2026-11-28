@@ -1,7 +1,10 @@
+#!/usr/bin/env node
 /* @shadojus/open-postcodes — zero-dependency MCP server (JSON-RPC 2.0 over stdio,
  * newline-delimited, protocolVersion 2024-11-05). Tools: postcode_lookup,
  * postcode_locate, postcode_validate, postcode_parse, postcode_nearest, postal_country. */
+import fs from 'node:fs';
 import readline from 'node:readline';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createPostcodeDirectory, validate, parse, VERSION, FORMATS, countryCode, countryName } from './index.mjs';
 
 export const PROTOCOL_VERSION = '2024-11-05';
@@ -81,3 +84,10 @@ export function runMcp({ input = process.stdin, output = process.stdout, ...opti
   });
   return new Promise((resolve) => rl.on('close', resolve));
 }
+
+const isMain = (() => {
+  try {
+    return !!process.argv[1] && pathToFileURL(fs.realpathSync(process.argv[1])).href === pathToFileURL(fs.realpathSync(fileURLToPath(import.meta.url))).href;
+  } catch { return false; }
+})();
+if (isMain) runMcp();

@@ -2,7 +2,7 @@
   "version": 2,
   "builtAt": "2026-10-08T00:00:00Z",
   "mode": "seed",
-  "note": "Curated global postal seed dataset (~200 entries across 75+ countries and territories). Compile full multi-million-row GeoNames / official archives on demand with `npm run build:data`.",
+  "note": "226 rows across 104 countries; pass --geonames <allCountries.txt> to tools/build-data.mjs to compile a full multi-million-row SQLite database",
   "rows": [
     { "country": "DE", "code": "10115", "place": "Berlin", "region": "Berlin", "district": "Mitte", "lat": 52.5323, "lng": 13.3846, "accuracy": 4, "precision": "postcode-area", "source": "geonames-postal" },
     { "country": "DE", "code": "10117", "place": "Berlin", "region": "Berlin", "district": "Mitte", "lat": 52.5170, "lng": 13.3889, "accuracy": 4, "precision": "postcode-area", "source": "geonames-postal" },
