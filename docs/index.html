@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>open-postcodes — Global Postal Atlas &amp; Grammar Inspector</title>
+<meta name="description" content="Offline-first postal code lookup, 250-territory grammar validator and precision legend. No tiles, no CDNs.">
+<meta name="theme-color" content="#07090E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307090E'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%2300F0FF' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%2310B981'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="explorer.css">
+</head>
+<body>
+<a class="skip" href="#lookup">Skip to lookup</a>
+<header class="top">
+  <div class="wrap bar">
+    <h1><span class="dot" aria-hidden="true"></span>open-postcodes <small>Global Postal Atlas &amp; 250-Territory Grammar Inspector</small></h1>
+    <nav aria-label="Sections">
+      <a href="#lookup">Lookup</a><a href="#map">Map</a><a href="#validator">Validator</a><a href="#territories">Territories</a><a href="#precision">Precision</a><a href="#snippets">Use it</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero panel">
+    <p class="kicker">offline · deterministic · zero dependencies</p>
+    <p class="lead">Paste any address fragment. The grammar engine finds the postcode, guesses the country and checks it against the postal rules of 250 countries and territories — all in your browser.</p>
+    <p id="meta" class="mono dim" role="status">loading seed…</p>
+  </section>
+
+  <section id="lookup" class="panel" aria-labelledby="h-lookup">
+    <h2 id="h-lookup">1 · Lookup</h2>
+    <label for="q">Free text address or postcode</label>
+    <input id="q" type="text" autocomplete="off" spellcheck="false" value="SW1A 1AA" placeholder="D-80331 München · SW1A 1AA · Beverly Hills, CA 90210">
+    <div class="chips" role="group" aria-label="Examples">
+      <button type="button" class="chip" data-q="D-80331 München">D-80331 München</button>
+      <button type="button" class="chip" data-q="SW1A 1AA">SW1A 1AA</button>
+      <button type="button" class="chip" data-q="Beverly Hills, CA 90210">Beverly Hills, CA 90210</button>
+      <button type="button" class="chip" data-q="75001 Paris">75001 Paris</button>
+      <button type="button" class="chip" data-q="Tokyo 100-0001">Tokyo 100-0001</button>
+    </div>
+    <div id="parsed" class="readout mono" aria-live="polite"></div>
+    <div id="results" aria-live="polite"></div>
+    <p class="warn">⚠ Positions are approximate: a point stands for the postcode area or place, never a deliverable address.</p>
+  </section>
+
+  <section id="map" class="panel" aria-labelledby="h-map">
+    <h2 id="h-map">2 · World map · reverse lookup</h2>
+    <p class="dim">Equirectangular graticule, one dot per seed row. Click anywhere (or focus the map and use arrow keys + Enter) to list the nearest rows by great-circle distance.</p>
+    <div class="mapbox">
+      <svg id="svgmap" viewBox="0 0 720 360" role="application" tabindex="0" aria-label="World map of seed postcodes. Click or press Enter to reverse lookup."></svg>
+    </div>
+    <div id="revout" class="readout mono" aria-live="polite">No point selected.</div>
+    <div id="revlist"></div>
+  </section>
+
+  <section id="validator" class="panel" aria-labelledby="h-val">
+    <h2 id="h-val">3 · Country grammar validator</h2>
+    <div class="row2">
+      <div><label for="vc">Country</label><select id="vc"></select></div>
+      <div><label for="vi">Postcode</label><input id="vi" type="text" autocomplete="off" spellcheck="false" value="SW1A 1AA"></div>
+    </div>
+    <div id="vres" class="verdict" aria-live="polite"></div>
+    <div id="vdetail" class="mono"></div>
+  </section>
+
+  <section id="territories" class="panel" aria-labelledby="h-terr">
+    <h2 id="h-terr">4 · 250 territories by postal system</h2>
+    <div id="counts" class="counts mono"></div>
+    <div id="strip" class="strip" aria-hidden="true"></div>
+    <label for="tf">Filter by name or code</label>
+    <input id="tf" type="search" autocomplete="off" placeholder="e.g. Jersey, GB, none">
+    <div class="legend mono"><span><i class="sw own"></i>own</span><span><i class="sw shared"></i>shared → parent</span><span><i class="sw none"></i>none</span></div>
+    <div id="grid" class="grid" role="list"></div>
+  </section>
+
+  <section id="precision" class="panel" aria-labelledby="h-prec">
+    <h2 id="h-prec">5 · Precision legend</h2>
+    <p class="dim">What a stored point stands for, finest first.</p>
+    <div id="plegend" class="plegend"></div>
+  </section>
+
+  <section id="snippets" class="panel" aria-labelledby="h-snip">
+    <h2 id="h-snip">6 · Use it</h2>
+    <div id="snips"></div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Data: <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0) · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL). Code: MIT licence.</p>
+  <p><a href="https://github.com/Shadojus/open-postcodes">github.com/Shadojus/open-postcodes</a></p>
+</footer>
+<noscript><p class="wrap warn">This explorer needs JavaScript (ES modules).</p></noscript>
+<script type="module" src="explorer.js"></script>
+</body>
+</html>

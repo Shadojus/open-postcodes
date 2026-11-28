@@ -1,0 +1,66 @@
+{
+  "name": "@shadojus/open-postcodes",
+  "version": "1.0.0",
+  "description": "Zero-dependency global 250-territory postal grammar, local SQLite geocoding directory, Share-Alike CSV exporter, OpenAPI REST server, CLI, MCP server, and Python SDK.",
+  "license": "MIT",
+  "type": "module",
+  "author": "Shadojus",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Shadojus/open-postcodes.git"
+  },
+  "homepage": "https://shadojus.github.io/open-postcodes/",
+  "bugs": {
+    "url": "https://github.com/Shadojus/open-postcodes/issues"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "bin": {
+    "open-postcodes": "./src/cli.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./grammar": "./src/grammar.mjs",
+    "./countries": "./src/countries.mjs",
+    "./server": "./src/server.mjs",
+    "./mcp": "./src/mcp.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/",
+    "data/seed.json",
+    "data/SOURCES.json",
+    "data/grammar.json",
+    "tools/build-data.mjs",
+    "tools/sync.mjs",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "node ./src/cli.mjs serve",
+    "mcp": "node ./src/cli.mjs --mcp",
+    "build:data": "node ./tools/build-data.mjs",
+    "sync": "node ./tools/sync.mjs",
+    "sync:check": "node ./tools/sync.mjs --check"
+  },
+  "keywords": [
+    "postcodes",
+    "postal-codes",
+    "zipcode",
+    "eircode",
+    "geocoding",
+    "geonames",
+    "upu",
+    "sqlite",
+    "mcp",
+    "openapi",
+    "zero-dependency"
+  ],
+  "dependencies": {},
+  "types": "./src/index.d.ts"
+}

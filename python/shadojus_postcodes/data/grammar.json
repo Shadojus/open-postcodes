@@ -1,0 +1,4329 @@
+{
+ "version": "2026.11.0",
+ "noPostalSystem": [
+  "AE",
+  "AO",
+  "BI",
+  "BJ",
+  "BW",
+  "CF",
+  "CG",
+  "CI",
+  "CM",
+  "ER",
+  "GA",
+  "GM",
+  "GQ",
+  "KM",
+  "LY",
+  "ML",
+  "MR",
+  "QA",
+  "RW",
+  "SC",
+  "SL",
+  "SS",
+  "ST",
+  "SY",
+  "TD",
+  "TF",
+  "TG",
+  "YE",
+  "ZW",
+  "AG",
+  "AW",
+  "BO",
+  "BQ",
+  "BS",
+  "BZ",
+  "CW",
+  "DM",
+  "GD",
+  "JM",
+  "SR",
+  "SX",
+  "AQ",
+  "BV",
+  "CK",
+  "FJ",
+  "HK",
+  "KP",
+  "MO",
+  "SB",
+  "TK",
+  "TO",
+  "VU"
+ ],
+ "postalParent": {
+  "AX": "FI",
+  "LI": "CH",
+  "SM": "IT",
+  "VA": "IT",
+  "MC": "FR",
+  "GL": "DK",
+  "FO": "DK",
+  "GG": "GB",
+  "JE": "GB",
+  "IM": "GB",
+  "PR": "US",
+  "VI": "US",
+  "GU": "US",
+  "AS": "US",
+  "MP": "US",
+  "UM": "US",
+  "GP": "FR",
+  "MQ": "FR",
+  "GF": "FR",
+  "RE": "FR",
+  "YT": "FR",
+  "PM": "FR",
+  "BL": "FR",
+  "MF": "FR",
+  "NC": "FR",
+  "PF": "FR",
+  "WF": "FR",
+  "FM": "US",
+  "MH": "US",
+  "PW": "US",
+  "CX": "AU",
+  "CC": "AU",
+  "NF": "AU",
+  "SJ": "NO"
+ },
+ "storedPrefix": {
+  "LU": "L-",
+  "LV": "LV-",
+  "MD": "MD-",
+  "AZ": "AZ ",
+  "AD": "AD",
+  "HT": "HT",
+  "AI": "AI-",
+  "BB": "BB",
+  "VC": "VC",
+  "VG": "VG",
+  "PS": "P"
+ },
+ "gbAreas": [
+  "AB",
+  "AL",
+  "B",
+  "BA",
+  "BB",
+  "BD",
+  "BF",
+  "BH",
+  "BL",
+  "BN",
+  "BR",
+  "BS",
+  "BT",
+  "BX",
+  "CA",
+  "CB",
+  "CF",
+  "CH",
+  "CM",
+  "CO",
+  "CR",
+  "CT",
+  "CV",
+  "CW",
+  "DA",
+  "DD",
+  "DE",
+  "DG",
+  "DH",
+  "DL",
+  "DN",
+  "DT",
+  "DY",
+  "E",
+  "EC",
+  "EH",
+  "EN",
+  "EX",
+  "FK",
+  "FY",
+  "G",
+  "GL",
+  "GU",
+  "GX",
+  "GY",
+  "HA",
+  "HD",
+  "HG",
+  "HP",
+  "HR",
+  "HS",
+  "HU",
+  "HX",
+  "IG",
+  "IM",
+  "IP",
+  "IV",
+  "JE",
+  "KA",
+  "KT",
+  "KW",
+  "KY",
+  "L",
+  "LA",
+  "LD",
+  "LE",
+  "LL",
+  "LN",
+  "LS",
+  "LU",
+  "M",
+  "ME",
+  "MK",
+  "ML",
+  "N",
+  "NE",
+  "NG",
+  "NN",
+  "NP",
+  "NR",
+  "NW",
+  "OL",
+  "OX",
+  "PA",
+  "PE",
+  "PH",
+  "PL",
+  "PO",
+  "PR",
+  "RG",
+  "RH",
+  "RM",
+  "S",
+  "SA",
+  "SE",
+  "SG",
+  "SK",
+  "SL",
+  "SM",
+  "SN",
+  "SO",
+  "SP",
+  "SR",
+  "SS",
+  "ST",
+  "SW",
+  "SY",
+  "TA",
+  "TD",
+  "TF",
+  "TN",
+  "TQ",
+  "TR",
+  "TS",
+  "TW",
+  "UB",
+  "W",
+  "WA",
+  "WC",
+  "WD",
+  "WF",
+  "WN",
+  "WR",
+  "WS",
+  "WV",
+  "YO",
+  "ZE"
+ ],
+ "mtLocalities": [
+  "ATD",
+  "BBG",
+  "BKR",
+  "BML",
+  "BRG",
+  "BZN",
+  "CBD",
+  "DGL",
+  "FGR",
+  "FNT",
+  "FRN",
+  "GDJ",
+  "GHR",
+  "GRB",
+  "GSM",
+  "GSR",
+  "GXQ",
+  "GZR",
+  "HMR",
+  "IKL",
+  "ISL",
+  "KCM",
+  "KKP",
+  "KKR",
+  "KMN",
+  "LJA",
+  "LQA",
+  "MDN",
+  "MFN",
+  "MGR",
+  "MLH",
+  "MQB",
+  "MRS",
+  "MSD",
+  "MSK",
+  "MST",
+  "MTF",
+  "MTP",
+  "MXK",
+  "MXR",
+  "NDR",
+  "NXR",
+  "PBK",
+  "PLA",
+  "PTA",
+  "QLA",
+  "QRD",
+  "QRM",
+  "RBT",
+  "SCM",
+  "SFI",
+  "SGN",
+  "SGW",
+  "SLC",
+  "SLM",
+  "SLZ",
+  "SNT",
+  "SPB",
+  "STJ",
+  "SVR",
+  "SWQ",
+  "TXN",
+  "VCT",
+  "VLT",
+  "XBX",
+  "XJR",
+  "XLN",
+  "XRA",
+  "XWK",
+  "ZBB",
+  "ZBG",
+  "ZBR",
+  "ZRQ",
+  "ZTN"
+ ],
+ "precision": {
+  "postcode-address-centroid": {
+   "rank": 5,
+   "note": ""
+  },
+  "postcode-area": {
+   "rank": 4,
+   "note": ""
+  },
+  "post-office-point": {
+   "rank": 4,
+   "note": "post office location"
+  },
+  "postcode-sector": {
+   "rank": 3,
+   "note": ""
+  },
+  "postcode-district": {
+   "rank": 3,
+   "note": ""
+  },
+  "postcode-pc4": {
+   "rank": 3,
+   "note": ""
+  },
+  "postcode-fsa": {
+   "rank": 3,
+   "note": ""
+  },
+  "postcode-cp4": {
+   "rank": 3,
+   "note": ""
+  },
+  "postal-district-prefix": {
+   "rank": 3,
+   "note": "approximate area (district centre)"
+  },
+  "postcode-address-sample": {
+   "rank": 3,
+   "note": "approximate area (few addresses)"
+  },
+  "postcode-sector-point": {
+   "rank": 3,
+   "note": "approximate area (postal sector)"
+  },
+  "postcode-locality": {
+   "rank": 2,
+   "note": "approximate area (town centre)"
+  },
+  "postcode-place-centroid": {
+   "rank": 2,
+   "note": "approximate area (place centre)"
+  },
+  "locality-centre": {
+   "rank": 2,
+   "note": "approximate area (town centre)"
+  },
+  "municipality-centre": {
+   "rank": 2,
+   "note": "approximate area (municipality centre)"
+  },
+  "postcode-zone-centre": {
+   "rank": 2,
+   "note": "approximate area (zone centre)"
+  },
+  "postcode-prefix-or-major-area": {
+   "rank": 2,
+   "note": "approximate area"
+  },
+  "estimated-area": {
+   "rank": 2,
+   "note": "approximate area"
+  },
+  "postcode-wide-area": {
+   "rank": 1,
+   "note": "approximate area (wide postcode area)"
+  },
+  "legacy-postcode": {
+   "rank": 0,
+   "note": "former postcode system, approximate area"
+  },
+  "postcode-special-use": {
+   "rank": 0,
+   "note": "special-use postcode, approximate area"
+  },
+  "postcode-no-point": {
+   "rank": 0,
+   "note": "no map position",
+   "point": false
+  },
+  "post-office-code": {
+   "rank": 0,
+   "note": "post office code, no map position",
+   "point": false
+  },
+  "postcode-zone": {
+   "rank": 0,
+   "note": "postcode zone, no map position",
+   "point": false
+  }
+ },
+ "formats": {
+  "AD": {
+   "system": "own",
+   "stored": "AD",
+   "full": [
+    "(?:AD ?)?\\d{3}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "AE": {
+   "system": "none"
+  },
+  "AF": {
+   "system": "own",
+   "full": [
+    "\\d{4}|\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "AG": {
+   "system": "none"
+  },
+  "AI": {
+   "system": "own",
+   "stored": "AI-",
+   "full": [
+    "(?:AI-?)?2640"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "AL": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "AM": {
+   "system": "own",
+   "full": [
+    "\\d{4}|\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "AO": {
+   "system": "none"
+  },
+  "AQ": {
+   "system": "none"
+  },
+  "AR": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cpa",
+     "[A-HJ-NP-Z]\\d{4}[A-Z]{3}"
+    ]
+   ]
+  },
+  "AS": {
+   "system": "shared",
+   "parent": "US",
+   "full": [
+    "96799"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "zip+4",
+     "(?:96799)-?\\d{4}"
+    ]
+   ]
+  },
+  "AT": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "AU": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "AW": {
+   "system": "none"
+  },
+  "AX": {
+   "system": "shared",
+   "parent": "FI",
+   "full": [
+    "22\\d{3}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "AZ": {
+   "system": "own",
+   "stored": "AZ ",
+   "full": [
+    "(?:AZ ?)?\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "BA": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "BB": {
+   "system": "own",
+   "stored": "BB",
+   "full": [
+    "(?:BB ?)?\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "BD": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "BE": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "BF": {
+   "system": "own",
+   "full": [
+    "\\d{4,5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "BG": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "BH": {
+   "system": "own",
+   "full": [
+    "\\d{3,4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "BI": {
+   "system": "none"
+  },
+  "BJ": {
+   "system": "none"
+  },
+  "BL": {
+   "system": "shared",
+   "parent": "FR",
+   "full": [
+    "97133"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cedex",
+     "\\d{5} ?CEDEX(?: ?\\d{1,2})?"
+    ]
+   ]
+  },
+  "BM": {
+   "system": "own",
+   "full": [
+    "[A-Z]{2} ?(?:\\d{2}|[A-Z]{2})"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "BN": {
+   "system": "own",
+   "full": [
+    "(?:B[A-U]|K[A-D]|P[A-E]|T[A-H]) ?\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "BO": {
+   "system": "none"
+  },
+  "BQ": {
+   "system": "none"
+  },
+  "BR": {
+   "system": "own",
+   "full": [
+    "\\d{5}-?\\d{3}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cep",
+     "\\d{5}-?\\d{3}"
+    ]
+   ]
+  },
+  "BS": {
+   "system": "none"
+  },
+  "BT": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "BV": {
+   "system": "none"
+  },
+  "BW": {
+   "system": "none"
+  },
+  "BY": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "BZ": {
+   "system": "none"
+  },
+  "CA": {
+   "system": "own",
+   "full": [
+    "[ABCEGHJ-NPRSTVXY]\\d[ABCEGHJ-NPR-TV-Z] ?\\d[ABCEGHJ-NPR-TV-Z]\\d"
+   ],
+   "partial": [
+    [
+     "ca-fsa",
+     "[ABCEGHJ-NPRSTVXY]\\d[ABCEGHJ-NPR-TV-Z]"
+    ]
+   ],
+   "extended": []
+  },
+  "CC": {
+   "system": "shared",
+   "parent": "AU",
+   "full": [
+    "6799"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "CD": {
+   "system": "own",
+   "full": [
+    "\\d{4,7}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "CF": {
+   "system": "none"
+  },
+  "CG": {
+   "system": "none"
+  },
+  "CH": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "CI": {
+   "system": "none"
+  },
+  "CK": {
+   "system": "none"
+  },
+  "CL": {
+   "system": "own",
+   "full": [
+    "\\d{7}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cl-7",
+     "\\d{7}"
+    ]
+   ]
+  },
+  "CM": {
+   "system": "none"
+  },
+  "CN": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cn-6",
+     "\\d{6}"
+    ]
+   ]
+  },
+  "CO": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "CR": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "CU": {
+   "system": "own",
+   "full": [
+    "(?:CP ?)?\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "CV": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "CW": {
+   "system": "none"
+  },
+  "CX": {
+   "system": "shared",
+   "parent": "AU",
+   "full": [
+    "6798"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "CY": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "CZ": {
+   "system": "own",
+   "full": [
+    "\\d{3} ?\\d{2}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "DE": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "DJ": {
+   "system": "own",
+   "full": [
+    "\\d{4,6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "DK": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "DM": {
+   "system": "none"
+  },
+  "DO": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "DZ": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "EC": {
+   "system": "own",
+   "full": [
+    "\\d{6}|[A-Z]\\d{4}[A-Z]"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "EE": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "EG": {
+   "system": "own",
+   "full": [
+    "\\d{7}|\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "EH": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "ER": {
+   "system": "none"
+  },
+  "ES": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "ET": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "FI": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "FJ": {
+   "system": "none"
+  },
+  "FK": {
+   "system": "own",
+   "full": [
+    "FIQQ ?1ZZ"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "FM": {
+   "system": "shared",
+   "parent": "US",
+   "full": [
+    "969[34]\\d"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "zip+4",
+     "(?:969[34]\\d)-?\\d{4}"
+    ]
+   ]
+  },
+  "FO": {
+   "system": "shared",
+   "parent": "DK",
+   "full": [
+    "\\d{3}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "FR": {
+   "system": "own",
+   "full": [
+    "\\d{5}|\\d{5} (?:SP \\d{2}|AIR|CITYSSIMO)"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cedex",
+     "\\d{5} ?CEDEX(?: ?\\d{1,2})?"
+    ]
+   ]
+  },
+  "GA": {
+   "system": "none"
+  },
+  "GB": {
+   "system": "own",
+   "full": [
+    "GIR ?0AA|[A-Z]{1,2}\\d[A-Z\\d]? ?\\d[A-Z]{2}"
+   ],
+   "partial": [
+    [
+     "gb-sector",
+     "[A-Z]{1,2}\\d[A-Z\\d]? \\d"
+    ],
+    [
+     "gb-district",
+     "[A-Z]{1,2}\\d[A-Z\\d]?"
+    ]
+   ],
+   "extended": []
+  },
+  "GD": {
+   "system": "none"
+  },
+  "GE": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "GF": {
+   "system": "shared",
+   "parent": "FR",
+   "full": [
+    "973\\d{2}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cedex",
+     "\\d{5} ?CEDEX(?: ?\\d{1,2})?"
+    ]
+   ]
+  },
+  "GG": {
+   "system": "shared",
+   "parent": "GB",
+   "full": [
+    "GY\\d{1,2} ?\\d[A-Z]{2}"
+   ],
+   "partial": [
+    [
+     "gb-sector",
+     "GY\\d{1,2} \\d"
+    ],
+    [
+     "gb-district",
+     "GY\\d{1,2}"
+    ]
+   ],
+   "extended": []
+  },
+  "GH": {
+   "system": "own",
+   "full": [
+    "[A-Z]{2}-?\\d{3,4}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "gh-gps",
+     "[A-Z]{2}-?\\d{3,4}-?\\d{4}"
+    ]
+   ]
+  },
+  "GI": {
+   "system": "own",
+   "full": [
+    "GX11 ?1AA"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "GL": {
+   "system": "shared",
+   "parent": "DK",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "GM": {
+   "system": "none"
+  },
+  "GN": {
+   "system": "own",
+   "full": [
+    "\\d{3}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "GP": {
+   "system": "shared",
+   "parent": "FR",
+   "full": [
+    "97[01]\\d{2}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cedex",
+     "\\d{5} ?CEDEX(?: ?\\d{1,2})?"
+    ]
+   ]
+  },
+  "GQ": {
+   "system": "none"
+  },
+  "GR": {
+   "system": "own",
+   "full": [
+    "\\d{3} ?\\d{2}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "GS": {
+   "system": "own",
+   "full": [
+    "SIQQ ?1ZZ"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "GT": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "GU": {
+   "system": "shared",
+   "parent": "US",
+   "full": [
+    "969[1-3]\\d"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "zip+4",
+     "(?:969[1-3]\\d)-?\\d{4}"
+    ]
+   ]
+  },
+  "GW": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "GY": {
+   "system": "own",
+   "full": [
+    "\\d{4,6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "HK": {
+   "system": "none"
+  },
+  "HM": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "HN": {
+   "system": "own",
+   "full": [
+    "\\d{5,6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "HR": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "HT": {
+   "system": "own",
+   "stored": "HT",
+   "full": [
+    "(?:HT ?)?\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "HU": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "ID": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "IE": {
+   "system": "own",
+   "full": [
+    "(?:D6W|[AC-FHKNPRTV-Y]\\d{2}) ?[AC-FHKNPRTV-Y0-9]{4}"
+   ],
+   "partial": [
+    [
+     "ie-routing-key",
+     "D6W|[AC-FHKNPRTV-Y]\\d{2}"
+    ]
+   ],
+   "extended": [
+    [
+     "eircode",
+     "(?:D6W|[AC-FHKNPRTV-Y]\\d{2}) ?[AC-FHKNPRTV-Y0-9]{4}"
+    ]
+   ]
+  },
+  "IL": {
+   "system": "own",
+   "full": [
+    "\\d{7}|\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "IM": {
+   "system": "shared",
+   "parent": "GB",
+   "full": [
+    "IM\\d{1,2} ?\\d[A-Z]{2}"
+   ],
+   "partial": [
+    [
+     "gb-sector",
+     "IM\\d{1,2} \\d"
+    ],
+    [
+     "gb-district",
+     "IM\\d{1,2}"
+    ]
+   ],
+   "extended": []
+  },
+  "IN": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "IO": {
+   "system": "own",
+   "full": [
+    "BBND ?1ZZ"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "IQ": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "IR": {
+   "system": "own",
+   "full": [
+    "[13-9]{5}-?\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "IS": {
+   "system": "own",
+   "full": [
+    "\\d{3}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "IT": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "JE": {
+   "system": "shared",
+   "parent": "GB",
+   "full": [
+    "JE\\d ?\\d[A-Z]{2}"
+   ],
+   "partial": [
+    [
+     "gb-sector",
+     "JE\\d \\d"
+    ],
+    [
+     "gb-district",
+     "JE\\d"
+    ]
+   ],
+   "extended": []
+  },
+  "JM": {
+   "system": "none"
+  },
+  "JO": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "JP": {
+   "system": "own",
+   "full": [
+    "\\d{3}-?\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "KE": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "KG": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "KH": {
+   "system": "own",
+   "full": [
+    "\\d{5,6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "KI": {
+   "system": "own",
+   "full": [
+    "(?:KI ?)?\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "KM": {
+   "system": "none"
+  },
+  "KN": {
+   "system": "own",
+   "full": [
+    "(?:KN ?)?\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "KP": {
+   "system": "none"
+  },
+  "KR": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "KW": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "KY": {
+   "system": "own",
+   "full": [
+    "(?:KY)?\\d-?\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "KZ": {
+   "system": "own",
+   "full": [
+    "\\d{6}|[A-Z]\\d{2}[A-Z]\\d[A-Z]\\d"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "LA": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "LB": {
+   "system": "own",
+   "full": [
+    "\\d{4}(?: ?\\d{4})?"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "LC": {
+   "system": "own",
+   "full": [
+    "(?:LC)?\\d{2} ?\\d{3}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "LI": {
+   "system": "shared",
+   "parent": "CH",
+   "full": [
+    "94[89]\\d"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "LK": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "LR": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "LS": {
+   "system": "own",
+   "full": [
+    "\\d{3}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "LT": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "LU": {
+   "system": "own",
+   "stored": "L-",
+   "full": [
+    "(?:L-?)?\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "LV": {
+   "system": "own",
+   "stored": "LV-",
+   "full": [
+    "(?:LV-?)?\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "LY": {
+   "system": "none"
+  },
+  "MA": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "MC": {
+   "system": "shared",
+   "parent": "FR",
+   "full": [
+    "980\\d{2}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cedex",
+     "\\d{5} ?CEDEX(?: ?\\d{1,2})?"
+    ]
+   ]
+  },
+  "MD": {
+   "system": "own",
+   "stored": "MD-",
+   "full": [
+    "(?:MD-?)?\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "ME": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "MF": {
+   "system": "shared",
+   "parent": "FR",
+   "full": [
+    "97150"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cedex",
+     "\\d{5} ?CEDEX(?: ?\\d{1,2})?"
+    ]
+   ]
+  },
+  "MG": {
+   "system": "own",
+   "full": [
+    "\\d{3}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "MH": {
+   "system": "shared",
+   "parent": "US",
+   "full": [
+    "969[67]\\d"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "zip+4",
+     "(?:969[67]\\d)-?\\d{4}"
+    ]
+   ]
+  },
+  "MK": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "ML": {
+   "system": "none"
+  },
+  "MM": {
+   "system": "own",
+   "full": [
+    "\\d{7}|\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "MN": {
+   "system": "own",
+   "full": [
+    "\\d{5,6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "MO": {
+   "system": "none"
+  },
+  "MP": {
+   "system": "shared",
+   "parent": "US",
+   "full": [
+    "9695\\d"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "zip+4",
+     "(?:9695\\d)-?\\d{4}"
+    ]
+   ]
+  },
+  "MQ": {
+   "system": "shared",
+   "parent": "FR",
+   "full": [
+    "972\\d{2}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cedex",
+     "\\d{5} ?CEDEX(?: ?\\d{1,2})?"
+    ]
+   ]
+  },
+  "MR": {
+   "system": "none"
+  },
+  "MS": {
+   "system": "own",
+   "full": [
+    "(?:MSR ?)?1[1-3]\\d0"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "MT": {
+   "system": "own",
+   "full": [
+    "[A-Z]{3} ?\\d{4}"
+   ],
+   "partial": [
+    [
+     "mt-locality",
+     "[A-Z]{3}"
+    ]
+   ],
+   "extended": [
+    [
+     "mt-full",
+     "[A-Z]{3} ?\\d{4}"
+    ]
+   ]
+  },
+  "MU": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "MV": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "MW": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "MX": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "MY": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "MZ": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "NA": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "NC": {
+   "system": "shared",
+   "parent": "FR",
+   "full": [
+    "988\\d{2}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cedex",
+     "\\d{5} ?CEDEX(?: ?\\d{1,2})?"
+    ]
+   ]
+  },
+  "NE": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "NF": {
+   "system": "shared",
+   "parent": "AU",
+   "full": [
+    "2899"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "NG": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "NI": {
+   "system": "own",
+   "full": [
+    "\\d{5}|\\d{7}|\\d{3}-\\d{3}-\\d"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "NL": {
+   "system": "own",
+   "full": [
+    "\\d{4} ?[A-Z]{2}"
+   ],
+   "partial": [
+    [
+     "nl-pc4",
+     "\\d{4}"
+    ]
+   ],
+   "extended": []
+  },
+  "NO": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "NP": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "NR": {
+   "system": "own",
+   "full": [
+    "NRU ?68"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "NU": {
+   "system": "own",
+   "full": [
+    "9974"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "NZ": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "OM": {
+   "system": "own",
+   "full": [
+    "\\d{3}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "PA": {
+   "system": "own",
+   "full": [
+    "\\d{4,6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "PE": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "PF": {
+   "system": "shared",
+   "parent": "FR",
+   "full": [
+    "987\\d{2}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cedex",
+     "\\d{5} ?CEDEX(?: ?\\d{1,2})?"
+    ]
+   ]
+  },
+  "PG": {
+   "system": "own",
+   "full": [
+    "\\d{3}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "PH": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "PK": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "PL": {
+   "system": "own",
+   "full": [
+    "\\d{2}-?\\d{3}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "PM": {
+   "system": "shared",
+   "parent": "FR",
+   "full": [
+    "97500"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cedex",
+     "\\d{5} ?CEDEX(?: ?\\d{1,2})?"
+    ]
+   ]
+  },
+  "PN": {
+   "system": "own",
+   "full": [
+    "PCRN ?1ZZ"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "PR": {
+   "system": "shared",
+   "parent": "US",
+   "full": [
+    "00[679]\\d{2}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "zip+4",
+     "(?:00[679]\\d{2})-?\\d{4}"
+    ]
+   ]
+  },
+  "PS": {
+   "system": "own",
+   "stored": "P",
+   "full": [
+    "(?:P ?)?\\d{7}|\\d{3,5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "PT": {
+   "system": "own",
+   "full": [
+    "\\d{4}-?\\d{3}"
+   ],
+   "partial": [
+    [
+     "pt-cp4",
+     "\\d{4}"
+    ]
+   ],
+   "extended": []
+  },
+  "PW": {
+   "system": "shared",
+   "parent": "US",
+   "full": [
+    "96940"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "zip+4",
+     "(?:96940)-?\\d{4}"
+    ]
+   ]
+  },
+  "PY": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "QA": {
+   "system": "none"
+  },
+  "RE": {
+   "system": "shared",
+   "parent": "FR",
+   "full": [
+    "974\\d{2}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cedex",
+     "\\d{5} ?CEDEX(?: ?\\d{1,2})?"
+    ]
+   ]
+  },
+  "RO": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "RS": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "RU": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "RW": {
+   "system": "none"
+  },
+  "SA": {
+   "system": "own",
+   "full": [
+    "\\d{5}(?:-?\\d{4})?"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "SB": {
+   "system": "none"
+  },
+  "SC": {
+   "system": "none"
+  },
+  "SD": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "SE": {
+   "system": "own",
+   "full": [
+    "\\d{3} ?\\d{2}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "SG": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "SH": {
+   "system": "own",
+   "full": [
+    "(?:STHL|ASCN|TDCU) ?1ZZ"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "SI": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "SJ": {
+   "system": "shared",
+   "parent": "NO",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "SK": {
+   "system": "own",
+   "full": [
+    "\\d{3} ?\\d{2}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "SL": {
+   "system": "none"
+  },
+  "SM": {
+   "system": "shared",
+   "parent": "IT",
+   "full": [
+    "4789\\d"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "SN": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "SO": {
+   "system": "own",
+   "full": [
+    "[A-Z]{2} ?\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "SR": {
+   "system": "none"
+  },
+  "SS": {
+   "system": "none"
+  },
+  "ST": {
+   "system": "none"
+  },
+  "SV": {
+   "system": "own",
+   "full": [
+    "(?:CP ?)?\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "SX": {
+   "system": "none"
+  },
+  "SY": {
+   "system": "none"
+  },
+  "SZ": {
+   "system": "own",
+   "full": [
+    "[A-Z]\\d{3}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "TC": {
+   "system": "own",
+   "full": [
+    "TKCA ?1ZZ"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "TD": {
+   "system": "none"
+  },
+  "TF": {
+   "system": "none"
+  },
+  "TG": {
+   "system": "none"
+  },
+  "TH": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "TJ": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "TK": {
+   "system": "none"
+  },
+  "TL": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "TM": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "TN": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "TO": {
+   "system": "none"
+  },
+  "TR": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "TT": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "TV": {
+   "system": "own",
+   "full": [
+    "(?:TV ?)?\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "TW": {
+   "system": "own",
+   "full": [
+    "\\d{3}|\\d{3}-?\\d{2,3}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "tw-3+3",
+     "\\d{3}-?\\d{3}"
+    ],
+    [
+     "tw-3+2",
+     "\\d{3}-?\\d{2}"
+    ]
+   ]
+  },
+  "TZ": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "UA": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "UG": {
+   "system": "own",
+   "full": [
+    "\\d{4,6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "UM": {
+   "system": "shared",
+   "parent": "US",
+   "full": [
+    "96898"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "zip+4",
+     "(?:96898)-?\\d{4}"
+    ]
+   ]
+  },
+  "US": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "zip+4",
+     "\\d{5}-?\\d{4}"
+    ]
+   ]
+  },
+  "UY": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "UZ": {
+   "system": "own",
+   "full": [
+    "\\d{6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "VA": {
+   "system": "shared",
+   "parent": "IT",
+   "full": [
+    "00120"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "VC": {
+   "system": "own",
+   "stored": "VC",
+   "full": [
+    "(?:VC ?)?\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "VE": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "VG": {
+   "system": "own",
+   "stored": "VG",
+   "full": [
+    "(?:VG ?)?11[1-6]0"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "VI": {
+   "system": "shared",
+   "parent": "US",
+   "full": [
+    "008\\d{2}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "zip+4",
+     "(?:008\\d{2})-?\\d{4}"
+    ]
+   ]
+  },
+  "VN": {
+   "system": "own",
+   "full": [
+    "\\d{5,6}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "VU": {
+   "system": "none"
+  },
+  "WF": {
+   "system": "shared",
+   "parent": "FR",
+   "full": [
+    "986\\d{2}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cedex",
+     "\\d{5} ?CEDEX(?: ?\\d{1,2})?"
+    ]
+   ]
+  },
+  "WS": {
+   "system": "own",
+   "full": [
+    "(?:WS ?)?\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "XK": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "YE": {
+   "system": "none"
+  },
+  "YT": {
+   "system": "shared",
+   "parent": "FR",
+   "full": [
+    "976\\d{2}"
+   ],
+   "partial": [],
+   "extended": [
+    [
+     "cedex",
+     "\\d{5} ?CEDEX(?: ?\\d{1,2})?"
+    ]
+   ]
+  },
+  "ZA": {
+   "system": "own",
+   "full": [
+    "\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "ZM": {
+   "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "ZW": {
+   "system": "none"
+  }
+ },
+ "countries": [
+  {
+   "code": "AD",
+   "name": "Andorra",
+   "aliases": [
+    "Andorra"
+   ]
+  },
+  {
+   "code": "AE",
+   "name": "United Arab Emirates",
+   "aliases": [
+    "Vereinigte Arabische Emirate"
+   ]
+  },
+  {
+   "code": "AF",
+   "name": "Afghanistan",
+   "aliases": [
+    "Afghanistan"
+   ]
+  },
+  {
+   "code": "AG",
+   "name": "Antigua & Barbuda",
+   "aliases": [
+    "Antigua und Barbuda"
+   ]
+  },
+  {
+   "code": "AI",
+   "name": "Anguilla",
+   "aliases": [
+    "Anguilla"
+   ]
+  },
+  {
+   "code": "AL",
+   "name": "Albania",
+   "aliases": [
+    "Albanien"
+   ]
+  },
+  {
+   "code": "AM",
+   "name": "Armenia",
+   "aliases": [
+    "Armenien"
+   ]
+  },
+  {
+   "code": "AO",
+   "name": "Angola",
+   "aliases": [
+    "Angola"
+   ]
+  },
+  {
+   "code": "AQ",
+   "name": "Antarctica",
+   "aliases": [
+    "Antarktis"
+   ]
+  },
+  {
+   "code": "AR",
+   "name": "Argentina",
+   "aliases": [
+    "Argentinien"
+   ]
+  },
+  {
+   "code": "AS",
+   "name": "American Samoa",
+   "aliases": [
+    "Amerikanisch-Samoa"
+   ]
+  },
+  {
+   "code": "AT",
+   "name": "Austria",
+   "aliases": [
+    "Österreich",
+    "Autriche",
+    "Oostenrijk"
+   ]
+  },
+  {
+   "code": "AU",
+   "name": "Australia",
+   "aliases": [
+    "Australien"
+   ]
+  },
+  {
+   "code": "AW",
+   "name": "Aruba",
+   "aliases": [
+    "Aruba"
+   ]
+  },
+  {
+   "code": "AX",
+   "name": "Åland Islands",
+   "aliases": [
+    "Ålandinseln"
+   ]
+  },
+  {
+   "code": "AZ",
+   "name": "Azerbaijan",
+   "aliases": [
+    "Aserbaidschan"
+   ]
+  },
+  {
+   "code": "BA",
+   "name": "Bosnia & Herzegovina",
+   "aliases": [
+    "Bosnien und Herzegowina"
+   ]
+  },
+  {
+   "code": "BB",
+   "name": "Barbados",
+   "aliases": [
+    "Barbados"
+   ]
+  },
+  {
+   "code": "BD",
+   "name": "Bangladesh",
+   "aliases": [
+    "Bangladesch"
+   ]
+  },
+  {
+   "code": "BE",
+   "name": "Belgium",
+   "aliases": [
+    "Belgien",
+    "Belgique",
+    "België",
+    "Bélgica",
+    "Belgio",
+    "Belgia"
+   ]
+  },
+  {
+   "code": "BF",
+   "name": "Burkina Faso",
+   "aliases": [
+    "Burkina Faso"
+   ]
+  },
+  {
+   "code": "BG",
+   "name": "Bulgaria",
+   "aliases": [
+    "Bulgarien"
+   ]
+  },
+  {
+   "code": "BH",
+   "name": "Bahrain",
+   "aliases": [
+    "Bahrain"
+   ]
+  },
+  {
+   "code": "BI",
+   "name": "Burundi",
+   "aliases": [
+    "Burundi"
+   ]
+  },
+  {
+   "code": "BJ",
+   "name": "Benin",
+   "aliases": [
+    "Benin"
+   ]
+  },
+  {
+   "code": "BL",
+   "name": "St. Barthélemy",
+   "aliases": [
+    "St. Barthélemy"
+   ]
+  },
+  {
+   "code": "BM",
+   "name": "Bermuda",
+   "aliases": [
+    "Bermuda"
+   ]
+  },
+  {
+   "code": "BN",
+   "name": "Brunei",
+   "aliases": [
+    "Brunei Darussalam"
+   ]
+  },
+  {
+   "code": "BO",
+   "name": "Bolivia",
+   "aliases": [
+    "Bolivien",
+    "Bolivia, Plurinational State of"
+   ]
+  },
+  {
+   "code": "BQ",
+   "name": "Caribbean Netherlands",
+   "aliases": [
+    "Karibische Niederlande"
+   ]
+  },
+  {
+   "code": "BR",
+   "name": "Brazil",
+   "aliases": [
+    "Brasilien",
+    "Brasil",
+    "Brésil"
+   ]
+  },
+  {
+   "code": "BS",
+   "name": "Bahamas",
+   "aliases": [
+    "Bahamas"
+   ]
+  },
+  {
+   "code": "BT",
+   "name": "Bhutan",
+   "aliases": [
+    "Bhutan"
+   ]
+  },
+  {
+   "code": "BV",
+   "name": "Bouvet Island",
+   "aliases": [
+    "Bouvetinsel"
+   ]
+  },
+  {
+   "code": "BW",
+   "name": "Botswana",
+   "aliases": [
+    "Botsuana"
+   ]
+  },
+  {
+   "code": "BY",
+   "name": "Belarus",
+   "aliases": [
+    "Belarus"
+   ]
+  },
+  {
+   "code": "BZ",
+   "name": "Belize",
+   "aliases": [
+    "Belize"
+   ]
+  },
+  {
+   "code": "CA",
+   "name": "Canada",
+   "aliases": [
+    "Kanada"
+   ]
+  },
+  {
+   "code": "CC",
+   "name": "Cocos (Keeling) Islands",
+   "aliases": [
+    "Kokosinseln"
+   ]
+  },
+  {
+   "code": "CD",
+   "name": "Congo - Kinshasa",
+   "aliases": [
+    "Kongo-Kinshasa",
+    "DR Congo",
+    "Democratic Republic of the Congo",
+    "Dem. Rep. Congo",
+    "Demokratische Republik Kongo"
+   ]
+  },
+  {
+   "code": "CF",
+   "name": "Central African Republic",
+   "aliases": [
+    "Zentralafrikanische Republik"
+   ]
+  },
+  {
+   "code": "CG",
+   "name": "Congo - Brazzaville",
+   "aliases": [
+    "Kongo-Brazzaville",
+    "Republic of the Congo",
+    "Congo",
+    "Kongo"
+   ]
+  },
+  {
+   "code": "CH",
+   "name": "Switzerland",
+   "aliases": [
+    "Schweiz",
+    "Suisse",
+    "Svizzera",
+    "Svizra",
+    "Suiza",
+    "Suíça",
+    "Zwitserland",
+    "Szwajcaria",
+    "Helvetia",
+    "Confoederatio Helvetica"
+   ]
+  },
+  {
+   "code": "CI",
+   "name": "Côte d’Ivoire",
+   "aliases": [
+    "Côte d’Ivoire",
+    "Ivory Coast",
+    "Elfenbeinküste"
+   ]
+  },
+  {
+   "code": "CK",
+   "name": "Cook Islands",
+   "aliases": [
+    "Cookinseln"
+   ]
+  },
+  {
+   "code": "CL",
+   "name": "Chile",
+   "aliases": [
+    "Chile"
+   ]
+  },
+  {
+   "code": "CM",
+   "name": "Cameroon",
+   "aliases": [
+    "Kamerun"
+   ]
+  },
+  {
+   "code": "CN",
+   "name": "China",
+   "aliases": [
+    "China"
+   ]
+  },
+  {
+   "code": "CO",
+   "name": "Colombia",
+   "aliases": [
+    "Kolumbien"
+   ]
+  },
+  {
+   "code": "CR",
+   "name": "Costa Rica",
+   "aliases": [
+    "Costa Rica"
+   ]
+  },
+  {
+   "code": "CU",
+   "name": "Cuba",
+   "aliases": [
+    "Kuba"
+   ]
+  },
+  {
+   "code": "CV",
+   "name": "Cape Verde",
+   "aliases": [
+    "Cabo Verde",
+    "Kap Verde"
+   ]
+  },
+  {
+   "code": "CW",
+   "name": "Curaçao",
+   "aliases": [
+    "Curaçao"
+   ]
+  },
+  {
+   "code": "CX",
+   "name": "Christmas Island",
+   "aliases": [
+    "Weihnachtsinsel"
+   ]
+  },
+  {
+   "code": "CY",
+   "name": "Cyprus",
+   "aliases": [
+    "Zypern"
+   ]
+  },
+  {
+   "code": "CZ",
+   "name": "Czechia",
+   "aliases": [
+    "Tschechien",
+    "Czech Republic",
+    "Česko",
+    "Česká republika",
+    "Tchéquie",
+    "Chequia",
+    "Czechy"
+   ]
+  },
+  {
+   "code": "DE",
+   "name": "Germany",
+   "aliases": [
+    "Deutschland",
+    "Allemagne",
+    "Germania",
+    "Alemania",
+    "Alemanha",
+    "Niemcy",
+    "Duitsland",
+    "Tyskland",
+    "Saksa",
+    "Německo",
+    "Németország"
+   ]
+  },
+  {
+   "code": "DJ",
+   "name": "Djibouti",
+   "aliases": [
+    "Dschibuti"
+   ]
+  },
+  {
+   "code": "DK",
+   "name": "Denmark",
+   "aliases": [
+    "Dänemark",
+    "Danmark",
+    "Danemark",
+    "Dinamarca",
+    "Danimarca"
+   ]
+  },
+  {
+   "code": "DM",
+   "name": "Dominica",
+   "aliases": [
+    "Dominica"
+   ]
+  },
+  {
+   "code": "DO",
+   "name": "Dominican Republic",
+   "aliases": [
+    "Dominikanische Republik"
+   ]
+  },
+  {
+   "code": "DZ",
+   "name": "Algeria",
+   "aliases": [
+    "Algerien"
+   ]
+  },
+  {
+   "code": "EC",
+   "name": "Ecuador",
+   "aliases": [
+    "Ecuador"
+   ]
+  },
+  {
+   "code": "EE",
+   "name": "Estonia",
+   "aliases": [
+    "Estland",
+    "Eesti"
+   ]
+  },
+  {
+   "code": "EG",
+   "name": "Egypt",
+   "aliases": [
+    "Ägypten"
+   ]
+  },
+  {
+   "code": "EH",
+   "name": "Western Sahara",
+   "aliases": [
+    "Westsahara"
+   ]
+  },
+  {
+   "code": "ER",
+   "name": "Eritrea",
+   "aliases": [
+    "Eritrea"
+   ]
+  },
+  {
+   "code": "ES",
+   "name": "Spain",
+   "aliases": [
+    "Spanien",
+    "España",
+    "Espagne",
+    "Spagna",
+    "Espanha",
+    "Hiszpania",
+    "Spanje"
+   ]
+  },
+  {
+   "code": "ET",
+   "name": "Ethiopia",
+   "aliases": [
+    "Äthiopien"
+   ]
+  },
+  {
+   "code": "FI",
+   "name": "Finland",
+   "aliases": [
+    "Finnland",
+    "Suomi",
+    "Finlande",
+    "Finlandia"
+   ]
+  },
+  {
+   "code": "FJ",
+   "name": "Fiji",
+   "aliases": [
+    "Fidschi"
+   ]
+  },
+  {
+   "code": "FK",
+   "name": "Falkland Islands",
+   "aliases": [
+    "Falklandinseln"
+   ]
+  },
+  {
+   "code": "FM",
+   "name": "Micronesia",
+   "aliases": [
+    "Mikronesien"
+   ]
+  },
+  {
+   "code": "FO",
+   "name": "Faroe Islands",
+   "aliases": [
+    "Färöer"
+   ]
+  },
+  {
+   "code": "FR",
+   "name": "France",
+   "aliases": [
+    "Frankreich",
+    "Francia",
+    "França",
+    "Frankrijk",
+    "Francja"
+   ]
+  },
+  {
+   "code": "GA",
+   "name": "Gabon",
+   "aliases": [
+    "Gabun"
+   ]
+  },
+  {
+   "code": "GB",
+   "name": "United Kingdom",
+   "aliases": [
+    "Vereinigtes Königreich",
+    "UK",
+    "Britain",
+    "Great Britain",
+    "Großbritannien",
+    "England",
+    "Scotland",
+    "Wales",
+    "Northern Ireland",
+    "Royaume-Uni",
+    "Reino Unido",
+    "Regno Unito",
+    "Verenigd Koninkrijk"
+   ]
+  },
+  {
+   "code": "GD",
+   "name": "Grenada",
+   "aliases": [
+    "Grenada"
+   ]
+  },
+  {
+   "code": "GE",
+   "name": "Georgia",
+   "aliases": [
+    "Georgien"
+   ]
+  },
+  {
+   "code": "GF",
+   "name": "French Guiana",
+   "aliases": [
+    "Französisch-Guayana"
+   ]
+  },
+  {
+   "code": "GG",
+   "name": "Guernsey",
+   "aliases": [
+    "Guernsey"
+   ]
+  },
+  {
+   "code": "GH",
+   "name": "Ghana",
+   "aliases": [
+    "Ghana"
+   ]
+  },
+  {
+   "code": "GI",
+   "name": "Gibraltar",
+   "aliases": [
+    "Gibraltar"
+   ]
+  },
+  {
+   "code": "GL",
+   "name": "Greenland",
+   "aliases": [
+    "Grönland"
+   ]
+  },
+  {
+   "code": "GM",
+   "name": "Gambia",
+   "aliases": [
+    "Gambia"
+   ]
+  },
+  {
+   "code": "GN",
+   "name": "Guinea",
+   "aliases": [
+    "Guinea"
+   ]
+  },
+  {
+   "code": "GP",
+   "name": "Guadeloupe",
+   "aliases": [
+    "Guadeloupe"
+   ]
+  },
+  {
+   "code": "GQ",
+   "name": "Equatorial Guinea",
+   "aliases": [
+    "Äquatorialguinea"
+   ]
+  },
+  {
+   "code": "GR",
+   "name": "Greece",
+   "aliases": [
+    "Griechenland",
+    "Hellas",
+    "Ellada",
+    "Grèce",
+    "Grecia"
+   ]
+  },
+  {
+   "code": "GS",
+   "name": "South Georgia & South Sandwich Islands",
+   "aliases": [
+    "Südgeorgien und die Südlichen Sandwichinseln"
+   ]
+  },
+  {
+   "code": "GT",
+   "name": "Guatemala",
+   "aliases": [
+    "Guatemala"
+   ]
+  },
+  {
+   "code": "GU",
+   "name": "Guam",
+   "aliases": [
+    "Guam"
+   ]
+  },
+  {
+   "code": "GW",
+   "name": "Guinea-Bissau",
+   "aliases": [
+    "Guinea-Bissau"
+   ]
+  },
+  {
+   "code": "GY",
+   "name": "Guyana",
+   "aliases": [
+    "Guyana"
+   ]
+  },
+  {
+   "code": "HK",
+   "name": "Hong Kong SAR China",
+   "aliases": [
+    "Sonderverwaltungsregion Hongkong",
+    "Hong Kong",
+    "Hongkong"
+   ]
+  },
+  {
+   "code": "HM",
+   "name": "Heard & McDonald Islands",
+   "aliases": [
+    "Heard und McDonaldinseln"
+   ]
+  },
+  {
+   "code": "HN",
+   "name": "Honduras",
+   "aliases": [
+    "Honduras"
+   ]
+  },
+  {
+   "code": "HR",
+   "name": "Croatia",
+   "aliases": [
+    "Kroatien",
+    "Hrvatska"
+   ]
+  },
+  {
+   "code": "HT",
+   "name": "Haiti",
+   "aliases": [
+    "Haiti"
+   ]
+  },
+  {
+   "code": "HU",
+   "name": "Hungary",
+   "aliases": [
+    "Ungarn",
+    "Magyarország"
+   ]
+  },
+  {
+   "code": "ID",
+   "name": "Indonesia",
+   "aliases": [
+    "Indonesien"
+   ]
+  },
+  {
+   "code": "IE",
+   "name": "Ireland",
+   "aliases": [
+    "Irland",
+    "Éire"
+   ]
+  },
+  {
+   "code": "IL",
+   "name": "Israel",
+   "aliases": [
+    "Israel"
+   ]
+  },
+  {
+   "code": "IM",
+   "name": "Isle of Man",
+   "aliases": [
+    "Isle of Man"
+   ]
+  },
+  {
+   "code": "IN",
+   "name": "India",
+   "aliases": [
+    "Indien"
+   ]
+  },
+  {
+   "code": "IO",
+   "name": "British Indian Ocean Territory",
+   "aliases": [
+    "Britisches Territorium im Indischen Ozean"
+   ]
+  },
+  {
+   "code": "IQ",
+   "name": "Iraq",
+   "aliases": [
+    "Irak"
+   ]
+  },
+  {
+   "code": "IR",
+   "name": "Iran",
+   "aliases": [
+    "Iran",
+    "Iran, Islamic Republic of"
+   ]
+  },
+  {
+   "code": "IS",
+   "name": "Iceland",
+   "aliases": [
+    "Island",
+    "Ísland"
+   ]
+  },
+  {
+   "code": "IT",
+   "name": "Italy",
+   "aliases": [
+    "Italien",
+    "Italia",
+    "Italie",
+    "Itália",
+    "Włochy"
+   ]
+  },
+  {
+   "code": "JE",
+   "name": "Jersey",
+   "aliases": [
+    "Jersey"
+   ]
+  },
+  {
+   "code": "JM",
+   "name": "Jamaica",
+   "aliases": [
+    "Jamaika"
+   ]
+  },
+  {
+   "code": "JO",
+   "name": "Jordan",
+   "aliases": [
+    "Jordanien"
+   ]
+  },
+  {
+   "code": "JP",
+   "name": "Japan",
+   "aliases": [
+    "Japan",
+    "Nippon",
+    "Nihon",
+    "Japon",
+    "Giappone"
+   ]
+  },
+  {
+   "code": "KE",
+   "name": "Kenya",
+   "aliases": [
+    "Kenia"
+   ]
+  },
+  {
+   "code": "KG",
+   "name": "Kyrgyzstan",
+   "aliases": [
+    "Kirgisistan"
+   ]
+  },
+  {
+   "code": "KH",
+   "name": "Cambodia",
+   "aliases": [
+    "Kambodscha"
+   ]
+  },
+  {
+   "code": "KI",
+   "name": "Kiribati",
+   "aliases": [
+    "Kiribati"
+   ]
+  },
+  {
+   "code": "KM",
+   "name": "Comoros",
+   "aliases": [
+    "Komoren"
+   ]
+  },
+  {
+   "code": "KN",
+   "name": "St. Kitts & Nevis",
+   "aliases": [
+    "St. Kitts und Nevis"
+   ]
+  },
+  {
+   "code": "KP",
+   "name": "North Korea",
+   "aliases": [
+    "Nordkorea",
+    "Democratic People's Republic of Korea"
+   ]
+  },
+  {
+   "code": "KR",
+   "name": "South Korea",
+   "aliases": [
+    "Südkorea",
+    "Republic of Korea",
+    "Korea, Republic of"
+   ]
+  },
+  {
+   "code": "KW",
+   "name": "Kuwait",
+   "aliases": [
+    "Kuwait"
+   ]
+  },
+  {
+   "code": "KY",
+   "name": "Cayman Islands",
+   "aliases": [
+    "Kaimaninseln"
+   ]
+  },
+  {
+   "code": "KZ",
+   "name": "Kazakhstan",
+   "aliases": [
+    "Kasachstan"
+   ]
+  },
+  {
+   "code": "LA",
+   "name": "Laos",
+   "aliases": [
+    "Laos",
+    "Lao People's Democratic Republic"
+   ]
+  },
+  {
+   "code": "LB",
+   "name": "Lebanon",
+   "aliases": [
+    "Libanon"
+   ]
+  },
+  {
+   "code": "LC",
+   "name": "St. Lucia",
+   "aliases": [
+    "St. Lucia"
+   ]
+  },
+  {
+   "code": "LI",
+   "name": "Liechtenstein",
+   "aliases": [
+    "Liechtenstein"
+   ]
+  },
+  {
+   "code": "LK",
+   "name": "Sri Lanka",
+   "aliases": [
+    "Sri Lanka"
+   ]
+  },
+  {
+   "code": "LR",
+   "name": "Liberia",
+   "aliases": [
+    "Liberia"
+   ]
+  },
+  {
+   "code": "LS",
+   "name": "Lesotho",
+   "aliases": [
+    "Lesotho"
+   ]
+  },
+  {
+   "code": "LT",
+   "name": "Lithuania",
+   "aliases": [
+    "Litauen",
+    "Lietuva"
+   ]
+  },
+  {
+   "code": "LU",
+   "name": "Luxembourg",
+   "aliases": [
+    "Luxemburg",
+    "Lëtzebuerg",
+    "Luxemburgo",
+    "Lussemburgo"
+   ]
+  },
+  {
+   "code": "LV",
+   "name": "Latvia",
+   "aliases": [
+    "Lettland",
+    "Latvija"
+   ]
+  },
+  {
+   "code": "LY",
+   "name": "Libya",
+   "aliases": [
+    "Libyen"
+   ]
+  },
+  {
+   "code": "MA",
+   "name": "Morocco",
+   "aliases": [
+    "Marokko"
+   ]
+  },
+  {
+   "code": "MC",
+   "name": "Monaco",
+   "aliases": [
+    "Monaco"
+   ]
+  },
+  {
+   "code": "MD",
+   "name": "Moldova",
+   "aliases": [
+    "Republik Moldau",
+    "Moldova",
+    "Moldau"
+   ]
+  },
+  {
+   "code": "ME",
+   "name": "Montenegro",
+   "aliases": [
+    "Montenegro"
+   ]
+  },
+  {
+   "code": "MF",
+   "name": "St. Martin",
+   "aliases": [
+    "St. Martin"
+   ]
+  },
+  {
+   "code": "MG",
+   "name": "Madagascar",
+   "aliases": [
+    "Madagaskar"
+   ]
+  },
+  {
+   "code": "MH",
+   "name": "Marshall Islands",
+   "aliases": [
+    "Marshallinseln"
+   ]
+  },
+  {
+   "code": "MK",
+   "name": "North Macedonia",
+   "aliases": [
+    "Nordmazedonien",
+    "Macedonia"
+   ]
+  },
+  {
+   "code": "ML",
+   "name": "Mali",
+   "aliases": [
+    "Mali"
+   ]
+  },
+  {
+   "code": "MM",
+   "name": "Myanmar (Burma)",
+   "aliases": [
+    "Myanmar",
+    "Burma",
+    "Birma"
+   ]
+  },
+  {
+   "code": "MN",
+   "name": "Mongolia",
+   "aliases": [
+    "Mongolei"
+   ]
+  },
+  {
+   "code": "MO",
+   "name": "Macao SAR China",
+   "aliases": [
+    "Sonderverwaltungsregion Macau",
+    "Macau",
+    "Macao"
+   ]
+  },
+  {
+   "code": "MP",
+   "name": "Northern Mariana Islands",
+   "aliases": [
+    "Nördliche Marianen"
+   ]
+  },
+  {
+   "code": "MQ",
+   "name": "Martinique",
+   "aliases": [
+    "Martinique"
+   ]
+  },
+  {
+   "code": "MR",
+   "name": "Mauritania",
+   "aliases": [
+    "Mauretanien"
+   ]
+  },
+  {
+   "code": "MS",
+   "name": "Montserrat",
+   "aliases": [
+    "Montserrat"
+   ]
+  },
+  {
+   "code": "MT",
+   "name": "Malta",
+   "aliases": [
+    "Malta"
+   ]
+  },
+  {
+   "code": "MU",
+   "name": "Mauritius",
+   "aliases": [
+    "Mauritius"
+   ]
+  },
+  {
+   "code": "MV",
+   "name": "Maldives",
+   "aliases": [
+    "Malediven"
+   ]
+  },
+  {
+   "code": "MW",
+   "name": "Malawi",
+   "aliases": [
+    "Malawi"
+   ]
+  },
+  {
+   "code": "MX",
+   "name": "Mexico",
+   "aliases": [
+    "Mexiko",
+    "México",
+    "Mexique",
+    "Messico"
+   ]
+  },
+  {
+   "code": "MY",
+   "name": "Malaysia",
+   "aliases": [
+    "Malaysia"
+   ]
+  },
+  {
+   "code": "MZ",
+   "name": "Mozambique",
+   "aliases": [
+    "Mosambik"
+   ]
+  },
+  {
+   "code": "NA",
+   "name": "Namibia",
+   "aliases": [
+    "Namibia"
+   ]
+  },
+  {
+   "code": "NC",
+   "name": "New Caledonia",
+   "aliases": [
+    "Neukaledonien"
+   ]
+  },
+  {
+   "code": "NE",
+   "name": "Niger",
+   "aliases": [
+    "Niger"
+   ]
+  },
+  {
+   "code": "NF",
+   "name": "Norfolk Island",
+   "aliases": [
+    "Norfolkinsel"
+   ]
+  },
+  {
+   "code": "NG",
+   "name": "Nigeria",
+   "aliases": [
+    "Nigeria"
+   ]
+  },
+  {
+   "code": "NI",
+   "name": "Nicaragua",
+   "aliases": [
+    "Nicaragua"
+   ]
+  },
+  {
+   "code": "NL",
+   "name": "Netherlands",
+   "aliases": [
+    "Niederlande",
+    "Nederland",
+    "Holland",
+    "Pays-Bas",
+    "Paesi Bassi",
+    "Países Bajos",
+    "Países Baixos",
+    "Holandia"
+   ]
+  },
+  {
+   "code": "NO",
+   "name": "Norway",
+   "aliases": [
+    "Norwegen",
+    "Norge",
+    "Noreg",
+    "Norvège",
+    "Noruega",
+    "Norvegia"
+   ]
+  },
+  {
+   "code": "NP",
+   "name": "Nepal",
+   "aliases": [
+    "Nepal"
+   ]
+  },
+  {
+   "code": "NR",
+   "name": "Nauru",
+   "aliases": [
+    "Nauru"
+   ]
+  },
+  {
+   "code": "NU",
+   "name": "Niue",
+   "aliases": [
+    "Niue"
+   ]
+  },
+  {
+   "code": "NZ",
+   "name": "New Zealand",
+   "aliases": [
+    "Neuseeland"
+   ]
+  },
+  {
+   "code": "OM",
+   "name": "Oman",
+   "aliases": [
+    "Oman"
+   ]
+  },
+  {
+   "code": "PA",
+   "name": "Panama",
+   "aliases": [
+    "Panama"
+   ]
+  },
+  {
+   "code": "PE",
+   "name": "Peru",
+   "aliases": [
+    "Peru"
+   ]
+  },
+  {
+   "code": "PF",
+   "name": "French Polynesia",
+   "aliases": [
+    "Französisch-Polynesien"
+   ]
+  },
+  {
+   "code": "PG",
+   "name": "Papua New Guinea",
+   "aliases": [
+    "Papua-Neuguinea"
+   ]
+  },
+  {
+   "code": "PH",
+   "name": "Philippines",
+   "aliases": [
+    "Philippinen"
+   ]
+  },
+  {
+   "code": "PK",
+   "name": "Pakistan",
+   "aliases": [
+    "Pakistan"
+   ]
+  },
+  {
+   "code": "PL",
+   "name": "Poland",
+   "aliases": [
+    "Polen",
+    "Polska",
+    "Pologne",
+    "Polonia"
+   ]
+  },
+  {
+   "code": "PM",
+   "name": "St. Pierre & Miquelon",
+   "aliases": [
+    "St. Pierre und Miquelon"
+   ]
+  },
+  {
+   "code": "PN",
+   "name": "Pitcairn Islands",
+   "aliases": [
+    "Pitcairninseln"
+   ]
+  },
+  {
+   "code": "PR",
+   "name": "Puerto Rico",
+   "aliases": [
+    "Puerto Rico"
+   ]
+  },
+  {
+   "code": "PS",
+   "name": "Palestinian Territories",
+   "aliases": [
+    "Palästinensische Autonomiegebiete",
+    "Palestine",
+    "Palästina"
+   ]
+  },
+  {
+   "code": "PT",
+   "name": "Portugal",
+   "aliases": [
+    "Portugal",
+    "Portogallo"
+   ]
+  },
+  {
+   "code": "PW",
+   "name": "Palau",
+   "aliases": [
+    "Palau"
+   ]
+  },
+  {
+   "code": "PY",
+   "name": "Paraguay",
+   "aliases": [
+    "Paraguay"
+   ]
+  },
+  {
+   "code": "QA",
+   "name": "Qatar",
+   "aliases": [
+    "Katar"
+   ]
+  },
+  {
+   "code": "RE",
+   "name": "Réunion",
+   "aliases": [
+    "Réunion"
+   ]
+  },
+  {
+   "code": "RO",
+   "name": "Romania",
+   "aliases": [
+    "Rumänien",
+    "România"
+   ]
+  },
+  {
+   "code": "RS",
+   "name": "Serbia",
+   "aliases": [
+    "Serbien",
+    "Srbija"
+   ]
+  },
+  {
+   "code": "RU",
+   "name": "Russia",
+   "aliases": [
+    "Russland",
+    "Russian Federation"
+   ]
+  },
+  {
+   "code": "RW",
+   "name": "Rwanda",
+   "aliases": [
+    "Ruanda"
+   ]
+  },
+  {
+   "code": "SA",
+   "name": "Saudi Arabia",
+   "aliases": [
+    "Saudi-Arabien"
+   ]
+  },
+  {
+   "code": "SB",
+   "name": "Solomon Islands",
+   "aliases": [
+    "Salomonen"
+   ]
+  },
+  {
+   "code": "SC",
+   "name": "Seychelles",
+   "aliases": [
+    "Seychellen"
+   ]
+  },
+  {
+   "code": "SD",
+   "name": "Sudan",
+   "aliases": [
+    "Sudan"
+   ]
+  },
+  {
+   "code": "SE",
+   "name": "Sweden",
+   "aliases": [
+    "Schweden",
+    "Sverige",
+    "Suède",
+    "Suecia",
+    "Svezia"
+   ]
+  },
+  {
+   "code": "SG",
+   "name": "Singapore",
+   "aliases": [
+    "Singapur"
+   ]
+  },
+  {
+   "code": "SH",
+   "name": "St. Helena",
+   "aliases": [
+    "St. Helena"
+   ]
+  },
+  {
+   "code": "SI",
+   "name": "Slovenia",
+   "aliases": [
+    "Slowenien",
+    "Slovenija"
+   ]
+  },
+  {
+   "code": "SJ",
+   "name": "Svalbard & Jan Mayen",
+   "aliases": [
+    "Spitzbergen und Jan Mayen"
+   ]
+  },
+  {
+   "code": "SK",
+   "name": "Slovakia",
+   "aliases": [
+    "Slowakei",
+    "Slovensko"
+   ]
+  },
+  {
+   "code": "SL",
+   "name": "Sierra Leone",
+   "aliases": [
+    "Sierra Leone"
+   ]
+  },
+  {
+   "code": "SM",
+   "name": "San Marino",
+   "aliases": [
+    "San Marino"
+   ]
+  },
+  {
+   "code": "SN",
+   "name": "Senegal",
+   "aliases": [
+    "Senegal"
+   ]
+  },
+  {
+   "code": "SO",
+   "name": "Somalia",
+   "aliases": [
+    "Somalia"
+   ]
+  },
+  {
+   "code": "SR",
+   "name": "Suriname",
+   "aliases": [
+    "Suriname"
+   ]
+  },
+  {
+   "code": "SS",
+   "name": "South Sudan",
+   "aliases": [
+    "Südsudan"
+   ]
+  },
+  {
+   "code": "ST",
+   "name": "São Tomé & Príncipe",
+   "aliases": [
+    "São Tomé und Príncipe"
+   ]
+  },
+  {
+   "code": "SV",
+   "name": "El Salvador",
+   "aliases": [
+    "El Salvador"
+   ]
+  },
+  {
+   "code": "SX",
+   "name": "Sint Maarten",
+   "aliases": [
+    "Sint Maarten"
+   ]
+  },
+  {
+   "code": "SY",
+   "name": "Syria",
+   "aliases": [
+    "Syrien",
+    "Syrian Arab Republic"
+   ]
+  },
+  {
+   "code": "SZ",
+   "name": "Eswatini",
+   "aliases": [
+    "Eswatini",
+    "Swaziland",
+    "Swasiland"
+   ]
+  },
+  {
+   "code": "TC",
+   "name": "Turks & Caicos Islands",
+   "aliases": [
+    "Turks- und Caicosinseln"
+   ]
+  },
+  {
+   "code": "TD",
+   "name": "Chad",
+   "aliases": [
+    "Tschad"
+   ]
+  },
+  {
+   "code": "TF",
+   "name": "French Southern Territories",
+   "aliases": [
+    "Französische Süd- und Antarktisgebiete"
+   ]
+  },
+  {
+   "code": "TG",
+   "name": "Togo",
+   "aliases": [
+    "Togo"
+   ]
+  },
+  {
+   "code": "TH",
+   "name": "Thailand",
+   "aliases": [
+    "Thailand"
+   ]
+  },
+  {
+   "code": "TJ",
+   "name": "Tajikistan",
+   "aliases": [
+    "Tadschikistan"
+   ]
+  },
+  {
+   "code": "TK",
+   "name": "Tokelau",
+   "aliases": [
+    "Tokelau"
+   ]
+  },
+  {
+   "code": "TL",
+   "name": "Timor-Leste",
+   "aliases": [
+    "Timor-Leste",
+    "East Timor",
+    "Osttimor"
+   ]
+  },
+  {
+   "code": "TM",
+   "name": "Turkmenistan",
+   "aliases": [
+    "Turkmenistan"
+   ]
+  },
+  {
+   "code": "TN",
+   "name": "Tunisia",
+   "aliases": [
+    "Tunesien"
+   ]
+  },
+  {
+   "code": "TO",
+   "name": "Tonga",
+   "aliases": [
+    "Tonga"
+   ]
+  },
+  {
+   "code": "TR",
+   "name": "Türkiye",
+   "aliases": [
+    "Türkei",
+    "Turkey"
+   ]
+  },
+  {
+   "code": "TT",
+   "name": "Trinidad & Tobago",
+   "aliases": [
+    "Trinidad und Tobago"
+   ]
+  },
+  {
+   "code": "TV",
+   "name": "Tuvalu",
+   "aliases": [
+    "Tuvalu"
+   ]
+  },
+  {
+   "code": "TW",
+   "name": "Taiwan",
+   "aliases": [
+    "Taiwan",
+    "Taiwan, Province of China"
+   ]
+  },
+  {
+   "code": "TZ",
+   "name": "Tanzania",
+   "aliases": [
+    "Tansania",
+    "United Republic of Tanzania"
+   ]
+  },
+  {
+   "code": "UA",
+   "name": "Ukraine",
+   "aliases": [
+    "Ukraine"
+   ]
+  },
+  {
+   "code": "UG",
+   "name": "Uganda",
+   "aliases": [
+    "Uganda"
+   ]
+  },
+  {
+   "code": "UM",
+   "name": "U.S. Outlying Islands",
+   "aliases": [
+    "Amerikanische Überseeinseln"
+   ]
+  },
+  {
+   "code": "US",
+   "name": "United States",
+   "aliases": [
+    "Vereinigte Staaten",
+    "USA",
+    "U.S.A.",
+    "United States of America",
+    "Estados Unidos",
+    "États-Unis",
+    "Stati Uniti"
+   ]
+  },
+  {
+   "code": "UY",
+   "name": "Uruguay",
+   "aliases": [
+    "Uruguay"
+   ]
+  },
+  {
+   "code": "UZ",
+   "name": "Uzbekistan",
+   "aliases": [
+    "Usbekistan"
+   ]
+  },
+  {
+   "code": "VA",
+   "name": "Vatican City",
+   "aliases": [
+    "Vatikanstadt",
+    "Vatican",
+    "Holy See"
+   ]
+  },
+  {
+   "code": "VC",
+   "name": "St. Vincent & Grenadines",
+   "aliases": [
+    "St. Vincent und die Grenadinen"
+   ]
+  },
+  {
+   "code": "VE",
+   "name": "Venezuela",
+   "aliases": [
+    "Venezuela",
+    "Venezuela, Bolivarian Republic of"
+   ]
+  },
+  {
+   "code": "VG",
+   "name": "British Virgin Islands",
+   "aliases": [
+    "Britische Jungferninseln"
+   ]
+  },
+  {
+   "code": "VI",
+   "name": "U.S. Virgin Islands",
+   "aliases": [
+    "Amerikanische Jungferninseln"
+   ]
+  },
+  {
+   "code": "VN",
+   "name": "Vietnam",
+   "aliases": [
+    "Vietnam",
+    "Viet Nam"
+   ]
+  },
+  {
+   "code": "VU",
+   "name": "Vanuatu",
+   "aliases": [
+    "Vanuatu"
+   ]
+  },
+  {
+   "code": "WF",
+   "name": "Wallis & Futuna",
+   "aliases": [
+    "Wallis und Futuna"
+   ]
+  },
+  {
+   "code": "WS",
+   "name": "Samoa",
+   "aliases": [
+    "Samoa"
+   ]
+  },
+  {
+   "code": "YE",
+   "name": "Yemen",
+   "aliases": [
+    "Jemen"
+   ]
+  },
+  {
+   "code": "YT",
+   "name": "Mayotte",
+   "aliases": [
+    "Mayotte"
+   ]
+  },
+  {
+   "code": "ZA",
+   "name": "South Africa",
+   "aliases": [
+    "Südafrika"
+   ]
+  },
+  {
+   "code": "ZM",
+   "name": "Zambia",
+   "aliases": [
+    "Sambia"
+   ]
+  },
+  {
+   "code": "ZW",
+   "name": "Zimbabwe",
+   "aliases": [
+    "Simbabwe"
+   ]
+  },
+  {
+   "code": "XK",
+   "name": "Kosovo",
+   "aliases": [
+    "Kosovo"
+   ]
+  }
+ ]
+}
