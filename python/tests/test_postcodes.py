@@ -141,16 +141,21 @@ class TestPostcodes(unittest.TestCase):
         self.assertEqual(best["place"], "Berlin")
         self.assertLess(best["km"], 5.0)
 
-    def test_08_250_countries(self):
-        """8. 250 countries enumeration."""
+    def test_08_252_countries(self):
+        """8. 252 countries enumeration and full 252-country catalog coverage."""
         countries_list = self.directory.countries()
-        self.assertEqual(len(countries_list), 250)
-        self.assertEqual(len(COUNTRIES), 250)
+        self.assertEqual(len(countries_list), 252)
+        self.assertEqual(len(COUNTRIES), 252)
         c_map = {c["code"]: c for c in countries_list}
         self.assertIn("DE", c_map)
         self.assertEqual(c_map["DE"]["name"], "Germany")
         self.assertIn("Deutschland", c_map["DE"]["aliases"])
         self.assertGreater(c_map["DE"]["rows"], 0)
+        self.assertEqual(sum(1 for c in countries_list if c["rows"] > 0), 252)
+        ae = self.directory.search_place("Dubai", country="AE")
+        self.assertEqual(ae["status"], "ok")
+        self.assertFalse(ae["hasPostalCodes"])
+        self.assertGreater(len(ae["matches"]), 0)
 
     def test_09_ca_k1a_0b1(self):
         """9. CA K1A 0B1."""
@@ -265,7 +270,7 @@ class TestPostcodes(unittest.TestCase):
         proc_c = subprocess.run(cmd_c, capture_output=True, text=True, cwd=str(PYTHON_DIR))
         self.assertEqual(proc_c.returncode, 0, f"CLI stderr: {proc_c.stderr}")
         data_c = json.loads(proc_c.stdout)
-        self.assertEqual(len(data_c), 250)
+        self.assertEqual(len(data_c), 252)
 
     def test_16_normalise_and_spelled(self):
         """16. Normalise and spelled string processing."""

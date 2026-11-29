@@ -1,14 +1,14 @@
 # @shadojus/open-postcodes
 
-**Zero-dependency global postal grammar for 250 countries and territories, a local SQLite postcode directory, a Share-Alike CSV exporter, an OpenAPI REST server, a CLI, an MCP server and a Python SDK.**
+**Zero-dependency global postal grammar for 252 countries and territories, a bundled 18,397-place world postcode & locality catalog covering all 252 ISO territories, a local SQLite postcode directory, a Share-Alike CSV exporter, an OpenAPI REST server, a CLI, an MCP server and a Python SDK.**
 
 [![CI](https://github.com/Shadojus/open-postcodes/actions/workflows/ci.yml/badge.svg)](https://github.com/Shadojus/open-postcodes/actions/workflows/ci.yml)
-Explorer: **https://shadojus.github.io/open-postcodes/** — Global Postal Atlas & 250-Territory Grammar Inspector.
+**Live Tool:** <https://open-postcodes.shadojus.com> (part of [shadojus.com/open](https://shadojus.com/open)) — Global Postal Atlas & 252-Territory Grammar Inspector.
 
 > [!IMPORTANT]
 > A postal point is an approximate location aid, **never proof of a deliverable address**. Every match carries `approximate: true` and an honest `precision`.
 
-- **250 territories**: the 249 ISO 3166-1 alpha-2 codes plus `XK` (Kosovo), with English/German CLDR names and endonym aliases (`Deutschland`, `Nippon`, `Schweiz`, …).
+- **252 territories**: the 249 ISO 3166-1 alpha-2 codes plus `XK` (Kosovo) and transitional ISO codes `AN`/`CS`, with English/German CLDR names and endonym aliases (`Deutschland`, `Nippon`, `Schweiz`, …).
 - **52 `NO_POSTAL_SYSTEM` territories** (HK, AE, QA, JM, FJ, …) are reported as such, never as "not found".
 - **Shared systems** (`POSTAL_PARENT`): Åland → FI, Liechtenstein → CH, Monaco and the French overseas collectivities → FR, Puerto Rico/Guam/… → US, Christmas Island → AU, and the **Crown Dependencies Guernsey `GG` (GY…), Jersey `JE` and Isle of Man `IM` → GB**. GeoNames ships the Crown Dependencies inside GB; the builder and the reader move them to their own country.
 - **Fallback keys**, fine → coarse: ZIP+4 → ZIP, Eircode → routing key, CEDEX → base, GB unit → sector → district, Canada → FSA, Netherlands → PC4, Portugal → CP4, Brazil CEP → prefix, China/Taiwan/Chile area codes, Malta locality, GhanaPostGPS → postcode.
@@ -28,7 +28,7 @@ No runtime dependencies in either language (`"dependencies": {}`).
 
 ## Data
 
-The package bundles a curated **~230-row global seed** (`data/seed.json`, 104 countries, all four source kinds) that is loaded into an in-memory SQLite database, so lookups work out of the box. For full coverage, build a local directory from GeoNames:
+The package bundles a curated **~230-row global seed** (`data/seed.json`) plus a compressed **18,171-row world places & postal hubs catalog** (`data/world-places-postcodes.json.gz`, covering **all 252 ISO countries & territories** with 18,397 combined rows) that are loaded into an in-memory SQLite database, so lookups and reverse geocoding work out of the box across every country on Earth. For full fine-grained street/postcode coverage, build a local directory from GeoNames:
 
 ```sh
 curl -LO https://download.geonames.org/export/zip/allCountries.zip

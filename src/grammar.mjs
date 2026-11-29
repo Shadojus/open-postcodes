@@ -1,4 +1,4 @@
-/* @shadojus/open-postcodes — postal grammar for 250 countries and territories.
+/* @shadojus/open-postcodes — postal grammar for 252 countries and territories.
  *
  * One rule set for Node and the browser: no DOM, no network, no Node imports.
  * docs/grammar.mjs is a byte-identical copy (tools/sync.mjs); the Python SDK
@@ -35,7 +35,7 @@ export const POSTAL_PARENT = Object.freeze({
   AX: 'FI', LI: 'CH', SM: 'IT', VA: 'IT', MC: 'FR', GL: 'DK', FO: 'DK', GG: 'GB', JE: 'GB', IM: 'GB',
   PR: 'US', VI: 'US', GU: 'US', AS: 'US', MP: 'US', UM: 'US',
   GP: 'FR', MQ: 'FR', GF: 'FR', RE: 'FR', YT: 'FR', PM: 'FR', BL: 'FR', MF: 'FR', NC: 'FR', PF: 'FR', WF: 'FR',
-  FM: 'US', MH: 'US', PW: 'US', CX: 'AU', CC: 'AU', NF: 'AU', SJ: 'NO',
+  FM: 'US', MH: 'US', PW: 'US', CX: 'AU', CC: 'AU', NF: 'AU', SJ: 'NO', CS: 'RS',
 });
 
 export const STORED_PREFIX = Object.freeze({ LU: 'L-', LV: 'LV-', MD: 'MD-', AZ: 'AZ ', AD: 'AD', HT: 'HT', AI: 'AI-', BB: 'BB', VC: 'VC', VG: 'VG', PS: 'P' });
@@ -63,7 +63,7 @@ const FR_CHILD = (digits) => shared('FR', digits, { extended: CEDEX });
 const US_CHILD = (digits) => shared('US', digits, { extended: [['zip+4', R(`(?:${digits})-?\\d{4}`)]] });
 const TABLE = {
   AD: own('(?:AD ?)?\\d{3}', { stored: 'AD' }), AE: NONE, AF: own('\\d{4}|\\d{6}' ), AG: NONE,
-  AI: own('(?:AI-?)?2640', { stored: 'AI-' }), AL: own('\\d{4}'), AM: own('\\d{4}|\\d{6}' ), AO: NONE, AQ: NONE,
+  AI: own('(?:AI-?)?2640', { stored: 'AI-' }), AL: own('\\d{4}'), AM: own('\\d{4}|\\d{6}' ), AN: own('0000 ?[A-Z]{2}|\\d{4}'), AO: NONE, AQ: NONE,
   AR: own('\\d{4}', { extended: [['cpa', R('[A-HJ-NP-Z]\\d{4}[A-Z]{3}')]] }), AS: US_CHILD('96799'), AT: own('\\d{4}'), AU: own('\\d{4}'), AW: NONE,
   AX: shared('FI', '22\\d{3}'), AZ: own('(?:AZ ?)?\\d{4}', { stored: 'AZ ' }), BA: own('\\d{5}'), BB: own('(?:BB ?)?\\d{5}'), BD: own('\\d{4}'),
   BE: own('\\d{4}'), BF: own('\\d{4,5}' ), BG: own('\\d{4}'), BH: own('\\d{3,4}'), BI: NONE, BJ: NONE, BL: FR_CHILD('97133'),
@@ -71,7 +71,7 @@ const TABLE = {
   BR: own('\\d{5}-?\\d{3}', { extended: [['cep', R('\\d{5}-?\\d{3}')]] }), BS: NONE, BT: own('\\d{5}' ), BV: NONE, BW: NONE,
   BY: own('\\d{6}'), BZ: NONE, CA: own('[ABCEGHJ-NPRSTVXY]\\d[ABCEGHJ-NPR-TV-Z] ?\\d[ABCEGHJ-NPR-TV-Z]\\d', { partial: [['ca-fsa', R('[ABCEGHJ-NPRSTVXY]\\d[ABCEGHJ-NPR-TV-Z]')]] }),
   CC: shared('AU', '6799'), CD: own('\\d{4,7}' ), CF: NONE, CG: NONE, CH: own('\\d{4}'), CI: NONE, CK: NONE,
-  CL: own('\\d{7}', { extended: [['cl-7', R('\\d{7}')]] }), CM: NONE, CN: own('\\d{6}', { extended: [['cn-6', R('\\d{6}')]] }), CO: own('\\d{6}'), CR: own('\\d{5}'),
+  CL: own('\\d{7}', { extended: [['cl-7', R('\\d{7}')]] }), CM: NONE, CN: own('\\d{6}', { extended: [['cn-6', R('\\d{6}')]] }), CO: own('\\d{6}'), CR: own('\\d{5}'), CS: shared('RS', '\\d{5}'),
   CU: own('(?:CP ?)?\\d{5}'), CV: own('\\d{4}'), CW: NONE, CX: shared('AU', '6798'), CY: own('\\d{4}'), CZ: own('\\d{3} ?\\d{2}'), DE: own('\\d{5}'),
   DJ: own('\\d{4,6}' ), DK: own('\\d{4}'), DM: NONE, DO: own('\\d{5}'), DZ: own('\\d{5}'), EC: own('\\d{6}|[A-Z]\\d{4}[A-Z]'), EE: own('\\d{5}'),
   EG: own('\\d{7}|\\d{5}' ), EH: own('\\d{5}' ), ER: NONE, ES: own('\\d{5}'), ET: own('\\d{4}'), FI: own('\\d{5}'), FJ: NONE,

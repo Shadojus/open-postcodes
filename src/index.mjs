@@ -8,6 +8,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import * as G from './grammar.mjs';
@@ -21,10 +22,12 @@ export const { PRECISION, NO_POINT_PRECISION, precisionOf, validate, parse: pars
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = path.join(here, '..', 'data');
 export const SEED_FILE = path.join(DATA_DIR, 'seed.json');
+export const WORLD_CATALOG_FILE = path.join(DATA_DIR, 'world-places-postcodes.json.gz');
 export const SOURCES_FILE = path.join(DATA_DIR, 'SOURCES.json');
 export const DEFAULT_DB = process.env.OPEN_POSTCODES_DB || path.join(DATA_DIR, 'postcodes.sqlite');
 export const VERSION = '1.0.0';
 export const POSTCODE_MAX_LENGTH = 20;
+const NO_POSTAL_SET = new Set(NO_POSTAL_SYSTEM);
 
 /** parse() with the 250 country names and aliases ("Italien 28100", "Sydney NSW 2000"). */
 export const parse = (raw, options = {}) => G.parse(raw, { countryOf: countryCode, ...options });
@@ -100,7 +103,7 @@ const PLACEHOLDER = /^(?:n\/?a|null|none|unknown|unbekannt|test|tbd|todo|x+|-+|\
 export function placeName(row) {
   const name = String(row?.place ?? '').trim();
   if (!name || !/\p{L}/u.test(name) || PLACEHOLDER.test(name)) return '';
-  if (normalisePostcode(name) === normalisePostcode(row.code)) return '';
+  if (row.code && normalisePostcode(name) === normalisePostcode(row.code)) return '';
   const own = /geonames/.test(String(row.source || ''));
   if (!own && (/^\p{Lu}{1,2}$/u.test(name) || [...name].length < 2)) return '';
   return name;
@@ -191,6 +194,24 @@ export const readSources = (file = SOURCES_FILE) => {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')).sources || []; } catch { return []; }
 };
 export const readSeed = (file = SEED_FILE) => JSON.parse(fs.readFileSync(file, 'utf8'));
+export function readWorldCatalog(file = WORLD_CATALOG_FILE) {
+  if (!file || !fs.existsSync(file)) return [];
+  const raw = JSON.parse(zlib.gunzipSync(fs.readFileSync(file)).toString('utf8'));
+  const precs = raw.precisions || ['postcode-area'];
+  const srcs = raw.sources || ['geonames-postal'];
+  return (raw.rows || []).map((t) => ({
+    country: t[0],
+    code: t[1] || '',
+    place: t[2] || '',
+    region: t[3] || '',
+    district: t[4] || '',
+    lat: t[5],
+    lng: t[6],
+    accuracy: t[7] || 0,
+    precision: precs[t[8]] || 'locality-centre',
+    source: srcs[t[9]] || 'geonames-cities',
+  }));
+}
 
 /** Insert rows into an open database that already has POSTCODE_SCHEMA. Returns rowid spans per source. */
 export function insertRows(db, rows) {
@@ -201,7 +222,7 @@ export function insertRows(db, rows) {
     const row = crownCountry({ ...raw, normalized: normalisePostcode(raw.code) });
     const lat = Number.isFinite(Number(row.lat)) && row.lat !== null && row.lat !== '' ? Number(row.lat) : null;
     const lng = lat === null || !Number.isFinite(Number(row.lng)) || row.lng === null || row.lng === '' ? null : Number(row.lng);
-    const { lastInsertRowid } = insert.run(String(row.country).toUpperCase(), String(row.code), row.normalized, String(row.place || ''), String(row.region || ''),
+    const { lastInsertRowid } = insert.run(String(row.country).toUpperCase(), String(row.code ?? ''), row.normalized, String(row.place || ''), String(row.region || ''),
       String(row.district || ''), lng === null ? null : lat, lng, Number(row.accuracy) || 0, String(row.source || 'unknown'), String(row.precision || 'postcode-area'));
     const id = Number(lastInsertRowid), src = String(row.source || 'unknown');
     spans[src] = spans[src] ? [Math.min(spans[src][0], id), Math.max(spans[src][1], id)] : [id, id];
@@ -214,7 +235,14 @@ export function insertRows(db, rows) {
 export function buildManifest({ counts, spans, sources, builtAt = new Date().toISOString(), mode = 'full', note = '' }) {
   const countries = {};
   for (const [cc, entry] of Object.entries(counts).sort()) {
-    countries[cc] = { rows: entry.rows, coverage: mode === 'seed' ? 'sample' : 'partial', precision: [...entry.precision].sort(), sources: [...entry.sources].sort() };
+    const isNoPostal = NO_POSTAL_SET.has(cc);
+    countries[cc] = {
+      rows: entry.rows,
+      coverage: isNoPostal ? 'no-postal-system' : (mode === 'seed' ? 'sample' : 'partial'),
+      ...(isNoPostal ? { postalSystem: 'none' } : {}),
+      precision: [...entry.precision].sort(),
+      sources: [...entry.sources].sort(),
+    };
   }
   for (const cc of NO_POSTAL_SYSTEM) if (!countries[cc]) countries[cc] = { rows: 0, coverage: 'no-postal-system', postalSystem: 'none' };
   const used = new Set(Object.keys(spans));
@@ -227,11 +255,14 @@ export function buildManifest({ counts, spans, sources, builtAt = new Date().toI
   };
 }
 
-function openSeed(seedFile, sourcesFile) {
+function openSeed(seedFile, sourcesFile, worldCatalogFile = WORLD_CATALOG_FILE) {
   const seed = readSeed(seedFile);
+  const worldRows = seedFile === SEED_FILE ? readWorldCatalog(worldCatalogFile) : [];
   const db = new DatabaseSync(':memory:');
   db.exec(POSTCODE_SCHEMA);
-  const { spans, counts } = insertRows(db, seed.rows || []);
+  db.exec('BEGIN');
+  const { spans, counts } = insertRows(db, [...(seed.rows || []), ...worldRows]);
+  db.exec('COMMIT');
   const manifest = buildManifest({ counts, spans, sources: readSources(sourcesFile), builtAt: seed.builtAt, mode: 'seed', note: seed.note });
   db.prepare("INSERT INTO metadata (key, value) VALUES ('manifest', ?)").run(JSON.stringify(manifest));
   return { db, manifest };
@@ -274,11 +305,11 @@ export function createPostcodeDirectory({ file = DEFAULT_DB, seed = SEED_FILE, s
   /** Does the country use postcodes at all, and does this directory hold any? */
   const status = (country) => {
     const cc = countryCode(country);
-    if (!cc) return { country: '', name: '', coverage: 'unknown', postalSystem: '', postalParent: '', rows: 0 };
+    if (!cc) return { country: '', name: '', hasPostalCodes: false, coverage: 'unknown', postalSystem: '', postalParent: '', rows: 0 };
     const entry = coverage(cc), format = FORMATS[cc];
-    const none = !(Number(entry.rows) > 0) && (NO_POSTAL_SYSTEM.includes(cc) || entry.coverage === 'no-postal-system');
+    const none = NO_POSTAL_SET.has(cc) || format?.system === 'none' || entry.coverage === 'no-postal-system';
     return {
-      country: cc, name: countryName(cc), rows: Number(entry.rows) || 0,
+      country: cc, name: countryName(cc), hasPostalCodes: !none, rows: Number(entry.rows) || 0,
       coverage: none ? 'no-postal-system' : entry.coverage,
       postalSystem: none ? 'none' : format?.system || 'own',
       postalParent: parentOf(cc) || '',
@@ -313,6 +344,7 @@ export function createPostcodeDirectory({ file = DEFAULT_DB, seed = SEED_FILE, s
     const typed = spelled(code);
     const sameOutward = (row, form) => !GB_FAMILY.has(row.country) || !form.includes(' ') || spelled(row.code).split(' ')[0] === form.split(' ')[0];
     const matchOf = (row) => {
+      if (!row.normalized) return null;
       if (row.normalized === exact) return sameOutward(row, typed) ? { match: 'exact', kind: '', to: '', rank: 0 } : null;
       const list = byCountry.get(row.country) || [];
       const key = list.find((entry) => entry.key === row.normalized && sameOutward(row, entry.to || ''));
@@ -415,9 +447,10 @@ export function createPostcodeDirectory({ file = DEFAULT_DB, seed = SEED_FILE, s
         .map((row) => ({ ...row, km: distanceKm(la, lo, row.lat, row.lng) })).filter((row) => row.km <= r);
       /* The nearest row answers — except a German bulk recipient or a row that
          stands for no place of its own (special-use, former system): those
-         yield to any other row in the radius. */
+         yield to any other row in the radius. Postcode-bearing rows take priority over city-only centroids. */
       const places = within.filter((row) => !isBulkRecipient(row) && precisionOf(row.precision).rank > 0);
-      const ranked = (places.length ? places : within).sort((a, b) => a.km - b.km);
+      const withCode = places.filter((row) => Boolean(row.code));
+      const ranked = (withCode.length ? withCode : places.length ? places : within).sort((a, b) => a.km - b.km);
       const first = ranked[0];
       let pick = first;
       // An unplaced German row yields to a located German row within 1 km (or 1.5× the distance).
@@ -439,11 +472,37 @@ export function createPostcodeDirectory({ file = DEFAULT_DB, seed = SEED_FILE, s
     return result;
   };
 
-  /** All 250 countries with grammar system, postal parent and directory rows. */
+  /** All 252 countries with grammar system, postal parent and directory rows. */
   const countries = () => COUNTRIES.map(({ code, name, aliases }) => {
     const s = status(code);
-    return { code, name, aliases, system: s.postalSystem, parent: s.postalParent, rows: s.rows, coverage: s.coverage };
+    return { code, name, aliases, hasPostalCodes: s.hasPostalCodes, system: s.postalSystem, parent: s.postalParent, rows: s.rows, coverage: s.coverage };
   });
+
+  /** Search cities/localities by place name across all 252 countries (including territories without postcodes). */
+  const searchPlace = (placeQuery, { country = '', limit = 25 } = {}) => {
+    const current = ready();
+    const q = String(placeQuery ?? '').normalize('NFC').trim().slice(0, 60);
+    const cc = countryCode(country);
+    if (String(country ?? '').trim() && !cc) return { status: 'country_unknown', query: q, country: '', matches: [] };
+    if (!q && !cc) return { status: 'invalid_query', query: '', country: '', matches: [] };
+    const cap = Math.min(100, Math.max(1, Number(limit) || 25));
+    const fam = cc ? sqlCountries(family(cc)) : [];
+    const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
+    let rows = q
+      ? current.prepare(`SELECT * FROM postal WHERE place LIKE ? ESCAPE '\\'${fam.length ? ` AND country IN (${marks(fam.length)})` : ''}
+          ORDER BY (code = '') ASC, accuracy DESC, place LIMIT ?`).all(like, ...fam, cap * 3)
+      : current.prepare(`SELECT * FROM postal WHERE country IN (${marks(fam.length)}) ORDER BY (code = '') ASC, accuracy DESC, rowid ASC LIMIT ?`).all(...fam, cap * 2);
+    rows = ownRows(rows, cc ? family(cc) : []).filter((r) => !isMilitaryMail(r)).slice(0, cap);
+    const isNoPostal = Boolean(cc && NO_POSTAL_SET.has(cc));
+    return {
+      status: rows.length ? 'ok' : 'not_found',
+      query: q,
+      country: cc,
+      hasPostalCodes: !isNoPostal,
+      ...(isNoPostal ? { note: `${countryName(cc)} (${cc}) officially uses no national postal code system; returning locality centres.` } : {}),
+      matches: rows.map(toMatch),
+    };
+  };
 
   /** Every row of the named sources in rowid order (spans from the manifest when present). */
   const exportRows = (sourceIds, each) => {
@@ -469,7 +528,7 @@ export function createPostcodeDirectory({ file = DEFAULT_DB, seed = SEED_FILE, s
   };
 
   return {
-    search, locate, nearest, coverage, status, countries, exportRows, shareAlikeCsv,
+    search, searchPlace, locate, nearest, coverage, status, countries, exportRows, shareAlikeCsv,
     shareAlikeGroups: () => { ready(); return shareAlikeGroups(manifest.sources); },
     sources: () => { ready(); return manifest.sources || []; },
     mode: () => { ready(); return mode; },

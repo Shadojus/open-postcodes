@@ -1,5 +1,5 @@
-/* @shadojus/open-postcodes — 250 countries and territories: the 249 ISO 3166-1
-   alpha-2 codes plus the user-assigned XK (Kosovo).
+/* @shadojus/open-postcodes — 252 countries and territories: the 249 ISO 3166-1
+   alpha-2 codes, user-assigned XK (Kosovo), and transitional ISO 3166 codes AN & CS.
    English and German display names frozen from Unicode CLDR; no runtime ICU dependency.
    Browser-safe (docs/countries.mjs is a byte-identical copy).
    https://www.iso.org/iso-3166-country-codes.html · https://cldr.unicode.org/ */
@@ -11,6 +11,7 @@ const ROWS = [
   ["AI","Anguilla","Anguilla"],
   ["AL","Albania","Albanien"],
   ["AM","Armenia","Armenien"],
+  ["AN","Netherlands Antilles","Niederländische Antillen"],
   ["AO","Angola","Angola"],
   ["AQ","Antarctica","Antarktis"],
   ["AR","Argentina","Argentinien"],
@@ -54,6 +55,7 @@ const ROWS = [
   ["CN","China","China"],
   ["CO","Colombia","Kolumbien"],
   ["CR","Costa Rica","Costa Rica"],
+  ["CS","Serbia & Montenegro","Serbien und Montenegro"],
   ["CU","Cuba","Kuba"],
   ["CV","Cape Verde","Cabo Verde"],
   ["CW","Curaçao","Curaçao"],

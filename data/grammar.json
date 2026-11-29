@@ -88,7 +88,8 @@
   "CX": "AU",
   "CC": "AU",
   "NF": "AU",
-  "SJ": "NO"
+  "SJ": "NO",
+  "CS": "RS"
  },
  "storedPrefix": {
   "LU": "L-",
@@ -458,6 +459,14 @@
    "partial": [],
    "extended": []
   },
+  "AN": {
+   "system": "own",
+   "full": [
+    "0000 ?[A-Z]{2}|\\d{4}"
+   ],
+   "partial": [],
+   "extended": []
+  },
   "AO": {
    "system": "none"
   },
@@ -757,6 +766,15 @@
   },
   "CR": {
    "system": "own",
+   "full": [
+    "\\d{5}"
+   ],
+   "partial": [],
+   "extended": []
+  },
+  "CS": {
+   "system": "shared",
+   "parent": "RS",
    "full": [
     "\\d{5}"
    ],
@@ -2467,6 +2485,13 @@
    ]
   },
   {
+   "code": "AN",
+   "name": "Netherlands Antilles",
+   "aliases": [
+    "Niederländische Antillen"
+   ]
+  },
+  {
    "code": "AO",
    "name": "Angola",
    "aliases": [
@@ -2793,6 +2818,13 @@
    "name": "Costa Rica",
    "aliases": [
     "Costa Rica"
+   ]
+  },
+  {
+   "code": "CS",
+   "name": "Serbia & Montenegro",
+   "aliases": [
+    "Serbien und Montenegro"
    ]
   },
   {

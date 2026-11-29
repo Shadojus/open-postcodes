@@ -1,5 +1,6 @@
 """Core postcode grammar and directory client."""
 
+import gzip
 import json
 import math
 import os
@@ -11,12 +12,46 @@ import unicodedata
 DATA_DIR = pathlib.Path(__file__).resolve().parent / "data"
 GRAMMAR_FILE = DATA_DIR / "grammar.json"
 SEED_FILE = DATA_DIR / "seed.json"
+WORLD_GZ_FILE = DATA_DIR / "world-places-postcodes.json.gz"
 
 with open(GRAMMAR_FILE, "r", encoding="utf-8") as f:
     _GRAMMAR = json.load(f)
 
 with open(SEED_FILE, "r", encoding="utf-8") as f:
     _SEED = json.load(f)
+
+
+def _load_world_rows():
+    rows = list(_SEED.get("rows", []))
+    if WORLD_GZ_FILE.is_file():
+        with gzip.open(WORLD_GZ_FILE, "rt", encoding="utf-8") as gf:
+            raw = json.load(gf)
+        precs = raw.get("precisions") or ["postcode-area"]
+        srcs = raw.get("sources") or ["geonames-postal"]
+        for t in raw.get("rows", []):
+            rows.append({
+                "country": t[0],
+                "code": t[1] or "",
+                "place": t[2] or "",
+                "region": t[3] or "",
+                "district": t[4] or "",
+                "lat": t[5],
+                "lng": t[6],
+                "accuracy": t[7] or 0,
+                "precision": precs[t[8]] if t[8] < len(precs) else "locality-centre",
+                "source": srcs[t[9]] if t[9] < len(srcs) else "geonames-cities",
+            })
+    return rows
+
+
+_ALL_BUNDLED_ROWS = None
+
+
+def _get_bundled_rows():
+    global _ALL_BUNDLED_ROWS
+    if _ALL_BUNDLED_ROWS is None:
+        _ALL_BUNDLED_ROWS = _load_world_rows()
+    return _ALL_BUNDLED_ROWS
 
 VERSION = "1.0.0"
 NO_POSTAL_SYSTEM = tuple(_GRAMMAR.get("noPostalSystem", []))
@@ -855,7 +890,7 @@ class PostcodeDirectory:
             self._conn.row_factory = sqlite3.Row
             self._is_sqlite = True
         else:
-            self._rows = list(_SEED.get("rows", []))
+            self._rows = list(_get_bundled_rows())
 
     def search(self, code, country="", limit=20):
         """Search postcode records by code and optional country."""
@@ -909,7 +944,7 @@ class PostcodeDirectory:
                 if fam and row["country"] not in fam:
                     continue
                 r_norm = row.get("normalized") or normalise(row["code"])
-                if r_norm in candidate_keys:
+                if r_norm and r_norm in candidate_keys:
                     rows.append(row)
             rows.sort(key=lambda r: (-r.get("accuracy", 0), r.get("country", ""), r.get("place", "")))
 
@@ -985,11 +1020,17 @@ class PostcodeDirectory:
             return {"status": "not_found", "country": cc, "matches": []}
 
         # German bulk recipients and rank-0 special/former rows yield to any real place in the radius.
+        # Postcode-bearing rows take priority over city-only centroids.
         places = [
             (d, r) for d, r in candidates
             if not is_bulk_recipient(r) and precision_of(r.get("precision", "")).get("rank", 0) > 0
         ]
-        ranked = sorted(places if places else candidates, key=lambda item: item[0])
+        with_code = [(d, r) for d, r in places if r.get("code")]
+        ranked = sorted(with_code if with_code else (places if places else candidates), key=lambda item: item[0])
+        # Mirror Node's 2 km inner settlement check so central urban postcodes are not displaced by outer centroids
+        near_2km = [(d, r) for d, r in ranked if d <= 2.0]
+        if radius > 2.0 and near_2km:
+            ranked = near_2km
         best_dist, best_row = ranked[0]
 
         # An unplaced German row (accuracy 0) yields to a located German row within 1 km (or 1.5x distance).
@@ -1002,6 +1043,64 @@ class PostcodeDirectory:
         m = _format_match(best_row)
         m["km"] = round(best_dist, 3)
         return {"status": "ok", "country": cc, "matches": [m]}
+
+    def search_place(self, place_query, country="", limit=25):
+        """Search cities/localities by place name across all 252 countries (including territories without postcodes)."""
+        q = str(place_query or "").strip()
+        if country:
+            cc = country_code(country)
+            if not cc:
+                return {"status": "country_unknown", "query": q, "country": "", "matches": []}
+            fam = family(cc)
+        else:
+            cc = ""
+            fam = []
+        if not q and not cc:
+            return {"status": "invalid_query", "query": "", "country": "", "matches": []}
+
+        cap = max(1, min(100, int(limit)))
+        q_low = q.lower()
+        if self._is_sqlite:
+            sql_countries = list(fam)
+            if any(c in ("GG", "JE", "IM") for c in sql_countries) and "GB" not in sql_countries:
+                sql_countries.append("GB")
+            params = []
+            if q:
+                sql = "SELECT * FROM postal WHERE lower(place) LIKE ?"
+                params.append(f"%{q_low}%")
+                if sql_countries:
+                    sql += f" AND country IN ({','.join('?' for _ in sql_countries)})"
+                    params.extend(sql_countries)
+            else:
+                sql = f"SELECT * FROM postal WHERE country IN ({','.join('?' for _ in sql_countries)})"
+                params.extend(sql_countries)
+            sql += " ORDER BY (code = '') ASC, accuracy DESC, place LIMIT ?"
+            params.append(cap * 2)
+            rows = [_crown_country(dict(r)) for r in self._conn.execute(sql, params).fetchall()]
+            if fam:
+                rows = [r for r in rows if r["country"] in fam]
+        else:
+            rows = []
+            for r in self._rows:
+                row = _crown_country(r)
+                if fam and row["country"] not in fam:
+                    continue
+                if not q or q_low in str(row.get("place", "")).lower():
+                    rows.append(row)
+            rows.sort(key=lambda r: (0 if r.get("code") else 1, -int(r.get("accuracy") or 0), r.get("place", "")))
+
+        rows = [r for r in rows if not is_military_mail(r)][:cap]
+        no_postal = bool(cc and cc in NO_POSTAL_SYSTEM)
+        out = {
+            "status": "ok" if rows else "not_found",
+            "query": q,
+            "country": cc,
+            "hasPostalCodes": not no_postal,
+            "matches": [_format_match(r) for r in rows],
+        }
+        if no_postal:
+            out["note"] = f"{country_name(cc)} ({cc}) officially uses no national postal code system; returning locality centres."
+        return out
 
     def countries(self):
         """List all 250 countries with system, parent, and stored row count."""
@@ -1030,6 +1129,7 @@ class PostcodeDirectory:
                 "code": code,
                 "name": c["name"],
                 "aliases": list(c.get("aliases", [])),
+                "hasPostalCodes": system != "none",
                 "system": system,
                 "parent": parent,
                 "rows": rows_count,

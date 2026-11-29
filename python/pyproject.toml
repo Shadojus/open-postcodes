@@ -31,4 +31,4 @@ where = ["."]
 include = ["shadojus_postcodes*"]
 
 [tool.setuptools.package-data]
-shadojus_postcodes = ["data/*.json"]
+shadojus_postcodes = ["data/*.json", "data/*.gz"]

@@ -133,12 +133,22 @@ test('row rules: bulk recipients, military mail, Crown Dependencies', () => {
   assert.equal(crownCountry({ country: 'GB', code: 'SW1A 1AA' }).country, 'GB');
 });
 
-test('countries(): 250 entries, systems and coverage', () => {
+test('countries(): 252 entries, all 252 covered by world catalog, systems and coverage', () => {
   const list = dir.countries();
-  assert.equal(list.length, 250);
+  assert.equal(list.length, 252);
   assert.equal(list.filter((c) => c.system === 'none').length, 52);
+  assert.equal(list.filter((c) => c.rows > 0).length, 252, 'every single one of all 252 ISO countries/territories has real records');
   assert.equal(list.find((c) => c.code === 'JE').parent, 'GB');
   assert.ok(list.find((c) => c.code === 'DE').rows > 0);
+  for (const cc of ['EG', 'CN', 'KR', 'TW', 'GR', 'IL', 'NG', 'ID', 'VN', 'SA']) {
+    assert.ok(list.find((c) => c.code === cc).rows > 0, `expected rows for ${cc}`);
+  }
+  for (const cc of ['AE', 'HK', 'QA', 'JM', 'BS']) {
+    const res = dir.searchPlace('', { country: cc });
+    assert.equal(res.status, 'ok', `expected city records for no-postcode country ${cc}`);
+    assert.equal(res.hasPostalCodes, false);
+    assert.ok(res.matches.length > 0);
+  }
 });
 
 /* ── Share-alike CSV ───────────────────────────────────────────────────── */
@@ -231,7 +241,7 @@ test('REST: health, OpenAPI 3.1, lookups, ETag 304, CORS, errors, CSV, rate limi
     assert.equal((await (await fetch(`${base}/v1/locate/90210-1234`)).json()).points[0].match, 'fallback');
     assert.equal((await (await fetch(`${base}/v1/nearest?lat=52.52&lng=13.40`)).json()).matches[0].country, 'DE');
     const countries = await (await fetch(`${base}/v1/countries`)).json();
-    assert.equal(countries.count, 250);
+    assert.equal(countries.count, 252);
     assert.equal(countries.noPostalSystem, 52);
     assert.equal((await (await fetch(`${base}/v1/countries/jersey`)).json()).postalParent, 'GB');
     assert.equal((await fetch(`${base}/v1/countries/narnia`)).status, 404);

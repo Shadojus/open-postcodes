@@ -17,6 +17,19 @@
       "additionalNotice": "Contains derived Crown Dependency country assignments (GG, JE, IM) from GB_full."
     },
     {
+      "id": "geonames-cities",
+      "name": "GeoNames World Cities & Country Gazetteer",
+      "attribution": "GeoNames Geographical Database — cities15000 & countryInfo (geonames.org)",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "shareAlike": false,
+      "url": "https://download.geonames.org/export/dump/",
+      "file": "cities15000.zip",
+      "dataDate": "2026-11-01",
+      "retrievedAt": "2026-11-29",
+      "additionalNotice": "Provides locality centres for all 252 ISO-3166 countries and territories, including 52 territories without postal codes."
+    },
+    {
       "id": "osm-postal",
       "name": "OpenStreetMap Postal Boundaries & Address Centroids",
       "attribution": "© OpenStreetMap contributors",

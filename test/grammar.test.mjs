@@ -5,11 +5,11 @@ import * as G from '../src/grammar.mjs';
 import { COUNTRIES, COUNTRY_ALIAS_CONFLICTS, countryCode, countryName } from '../src/countries.mjs';
 import { parse } from '../src/index.mjs';
 
-test('250 countries and territories, one format entry each', () => {
-  assert.equal(COUNTRIES.length, 250);
-  assert.equal(Object.keys(G.FORMATS).length, 250);
+test('252 countries and territories, one format entry each', () => {
+  assert.equal(COUNTRIES.length, 252);
+  assert.equal(Object.keys(G.FORMATS).length, 252);
   assert.deepEqual(Object.keys(G.FORMATS).sort(), COUNTRIES.map((c) => c.code).sort());
-  assert.equal(new Set(COUNTRIES.map((c) => c.code)).size, 250);
+  assert.equal(new Set(COUNTRIES.map((c) => c.code)).size, 252);
   assert.deepEqual(COUNTRY_ALIAS_CONFLICTS, []);
 });
 

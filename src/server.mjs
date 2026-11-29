@@ -88,7 +88,7 @@ export function createHandler({ directory = createPostcodeDirectory(), limiter =
     let route;
     try { route = decodeURIComponent(url.pathname).replace(/\/+$/, '') || '/'; } catch { return fail(req, res, 400, 'bad_request', 'Malformed path.'); }
     try {
-      if (route === '/' || route === '/health') return send(req, res, 200, { status: 'ok', name: '@shadojus/open-postcodes', version: VERSION, mode: directory.mode(), rows: directory.coverage().rows, countries: 250 }, { cache: 'no-store' });
+      if (route === '/' || route === '/health') return send(req, res, 200, { status: 'ok', name: '@shadojus/open-postcodes', version: VERSION, mode: directory.mode(), rows: directory.coverage().rows, countries: 252 }, { cache: 'no-store' });
       if (route === '/openapi.json') return send(req, res, 200, OPENAPI);
       if (route === '/v1/countries') {
         const list = directory.countries();

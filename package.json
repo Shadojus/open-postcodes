@@ -1,7 +1,7 @@
 {
   "name": "@shadojus/open-postcodes",
   "version": "1.0.0",
-  "description": "Zero-dependency global 250-territory postal grammar, local SQLite geocoding directory, Share-Alike CSV exporter, OpenAPI REST server, CLI, MCP server, and Python SDK.",
+  "description": "Zero-dependency global 252-territory postal grammar, bundled 252-country world places & postcode catalog, local SQLite geocoding directory, Share-Alike CSV exporter, OpenAPI REST server, CLI, MCP server, and Python SDK.",
   "license": "MIT",
   "type": "module",
   "author": "Shadojus",
@@ -33,6 +33,7 @@
   "files": [
     "src/",
     "data/seed.json",
+    "data/world-places-postcodes.json.gz",
     "data/SOURCES.json",
     "data/grammar.json",
     "tools/build-data.mjs",
