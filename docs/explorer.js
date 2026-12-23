@@ -238,10 +238,10 @@ function drawPrecision() {
 
 /* ── 6. snippets ─────────────────────────────────────────────────────── */
 const SNIPS = [
-  ['CLI', 'npx @shadojus/open-postcodes lookup 10115 --country DE'],
+  ['CLI', 'node src/cli.mjs lookup 10115 --country DE'],
   ['HTTP · lookup', 'curl "http://localhost:8787/v1/postcodes/10115?country=DE"'],
   ['HTTP · validate', 'curl "http://localhost:8787/v1/validate?code=SW1A1AA&country=GB"'],
-  ['MCP config', '{"mcpServers":{"postcodes":{"command":"npx","args":["-y","@shadojus/open-postcodes","--mcp"]}}}'],
+  ['MCP config', '{"mcpServers":{"postcodes":{"command":"node","args":["/path/to/open-postcodes/src/cli.mjs","--mcp"]}}}'],
   ['Python', 'from shadojus_postcodes import PostcodeDirectory, validate; print(validate("SW1A 1AA","GB")["valid"])'],
 ];
 function drawSnippets() {
