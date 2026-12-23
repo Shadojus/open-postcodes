@@ -2,13 +2,14 @@ import * as G from './grammar.mjs';
 import { COUNTRIES, countryCode, countryName } from './countries.mjs';
 import { createMap } from './map.mjs';
 import { mergeRows, readCatalog } from './catalog.mjs';
+import { foldName, searchPlaces } from './search.mjs';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sysOf = (cc) => G.FORMATS[cc]?.system || (G.NO_POSTAL_SYSTEM.includes(cc) ? 'none' : 'unknown');
 const flagName = (cc) => countryName(cc) || cc;
 
-let rows = [];
+let rows = [], loaded = false;
 
 /* ── precision badge ─────────────────────────────────────────────────── */
 function precBadge(p) {
@@ -54,14 +55,6 @@ function matchRows(parsed) {
   return out.sort((a, b) => (b.norm === norm) - (a.norm === norm));
 }
 
-const fold = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-function matchPlaces(text) {
-  const q = fold(text).trim();
-  if (q.length < 2) return [];
-  const rank = (r) => (r.fold === q ? 0 : r.fold.startsWith(q) ? 1 : 2);
-  return rows.filter((r) => r.fold.includes(q)).sort((a, b) => rank(a) - rank(b));
-}
-
 function card(r, extra = '') {
   return `<div class="card" tabindex="0" role="button" data-i="${r.i}">
     <span class="code">${esc(r.code || '—')}</span>
@@ -77,11 +70,19 @@ function runLookup() {
   if (!text.trim()) { $('parsed').textContent = 'Type something to parse.'; $('results').innerHTML = ''; return; }
   const p = G.parse(text, { countryOf: countryCode });
   const kv = (k, v) => `<span class="kv">${k}: <b>${esc(v || '—')}</b></span>`;
+  if (!rows.length && !loaded) { $('parsed').textContent = 'Loading data…'; return; }
   $('parsed').innerHTML = `<div>${highlight(text, p.spans)}</div><div>${kv('code', p.code)} · ${kv('country', p.countryHint ? `${p.countryHint} ${countryName(p.countryHint)}` : '')} · ${kv('via', p.hintSource)} · ${kv('place words', (p.placeWords || []).join(' '))}${p.weak ? ' · <span style="color:var(--am)">weak match</span>' : ''}</div>`;
-  const found = p.code ? matchRows(p) : [];
+  let found = p.code ? matchRows(p) : [];
+  const words = (p.placeWords || []).join(' ');
+  if (p.code && words) {
+    // "Sydney 2000" must not lead with Antwerp: rows in the named place come first.
+    const named = new Set(searchPlaces(rows, words, countryCode).filter((r) => !p.countryHint || r.country === p.countryHint));
+    const both = found.filter((r) => named.has(r));
+    found = both.length ? [...both, ...found.filter((r) => !named.has(r))] : [...named, ...found];
+  }
   if (!p.code) {
-    const places = matchPlaces(text);
-    $('results').innerHTML = places.length ? list(places) : '<p class="dim">No postcode and no known place found in the text.</p>';
+    const places = searchPlaces(rows, text, countryCode);
+    $('results').innerHTML = places.length ? list(places) : `<p class="dim">${rows.length ? 'No postcode and no known place found in the text. This page bundles the larger places only; <a href="https://open-postcodes.shadojus.com">open-postcodes.shadojus.com</a> searches the full directory.' : 'Loading data…'}</p>`;
   } else if (!found.length) {
     const cs = G.countriesFor(p.code);
     $('results').innerHTML = `<p class="dim">No bundled row for <code>${esc(p.code)}</code>. The grammar accepts it in: ${esc(cs.slice(0, 24).join(', ') || 'no country')}${cs.length > 24 ? '…' : ''}. This page bundles ${rows.length.toLocaleString('en')} rows; build the full directory for complete coverage.</p>`;
@@ -135,6 +136,9 @@ function cardEvents() {
     e.preventDefault();
     mark(+c.dataset.i);
     map?.show(+c.dataset.i);
+    // The map sits below the results; without this a tap seems to do nothing.
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (c.closest('#results')) $('worldmap').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
   };
   for (const id of ['results', 'revlist']) { $(id).addEventListener('click', act); $(id).addEventListener('keydown', act); }
 }
@@ -229,13 +233,26 @@ function drawSnippets() {
   });
 }
 
+/** Keep the query in the address so that a result can be shared or reloaded. */
+let shareTimer = 0;
+function share() {
+  clearTimeout(shareTimer);
+  shareTimer = setTimeout(() => {
+    const url = new URL(location.href), q = $('q').value.trim();
+    if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+  }, 400);
+}
+
 /* ── boot ────────────────────────────────────────────────────────────── */
 async function boot() {
   fillSelect(); drawTerritories(); drawPrecision(); drawSnippets(); runValidate();
   $('vc').addEventListener('change', runValidate);
   $('vi').addEventListener('input', runValidate);
-  $('q').addEventListener('input', runLookup);
-  document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => { $('q').value = b.dataset.q; runLookup(); }));
+  const linked = new URLSearchParams(location.search).get('q');
+  if (linked) $('q').value = linked.slice(0, 200);
+  $('q').addEventListener('input', () => { runLookup(); share(); });
+  document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => { $('q').value = b.dataset.q; runLookup(); share(); }));
   cardEvents();
   const get = async (url) => { const res = await fetch(url); if (!res.ok) throw new Error(`HTTP ${res.status}`); return res; };
   const [seed, world, land] = await Promise.allSettled([
@@ -244,12 +261,13 @@ async function boot() {
     get('./land.json').then((r) => r.json()),
   ]);
   rows = mergeRows(seed.value?.rows || [], world.value || []).map((r, i) => ({
-    ...r, i, norm: G.normalise(r.code), fold: fold(r.place),
+    ...r, i, norm: G.normalise(r.code), fold: foldName(r.place), alt: foldName(r.ascii),
     point: Number.isFinite(r.lat) && Number.isFinite(r.lng) && G.PRECISION[r.precision]?.point !== false,
   }));
   const failed = [['seed', seed], ['world catalog', world], ['map outlines', land]].filter(([, x]) => x.status === 'rejected').map(([n]) => n);
   $('meta').textContent = `${rows.length.toLocaleString('en')} rows · ${new Set(rows.map((r) => r.country)).size} countries and territories · built ${seed.value?.builtAt?.slice(0, 10) || '—'}`
     + (failed.length ? ` · could not load: ${failed.join(', ')}` : '');
+  loaded = true;
   startMap(land.value);
   runLookup();
 }

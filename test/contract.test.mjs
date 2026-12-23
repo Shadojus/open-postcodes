@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import {
   createPostcodeDirectory, csvCell, isBulkRecipient, isMilitaryMail, crownCountry, shareAlikeGroups, isShareAlike, readSeed, readSources, CSV_COLUMNS,
 } from '../src/index.mjs';
+import { countryCode } from '../src/countries.mjs';
 import { startServer, RateLimiter, OPENAPI } from '../src/server.mjs';
 import { createMcp, PROTOCOL_VERSION, TOOLS } from '../src/mcp.mjs';
 import { build, geonamesRow } from '../tools/build-data.mjs';
@@ -353,7 +354,8 @@ test('explorer: catalog decoding matches the package and seed rows win', async (
   const { readWorldCatalog } = await import('../src/index.mjs');
   const gz = fs.readFileSync(path.join(root, 'docs', 'world-places-postcodes.json.gz'));
   const rows = await readCatalog(new Response(gz));
-  assert.deepEqual(rows, readWorldCatalog().map(({ accuracy, ...row }) => row));
+  // pop and ascii only serve the explorer's ranking and search; the packages do not expose them.
+  assert.deepEqual(rows.map(({ pop, ascii, ...row }) => row), readWorldCatalog().map(({ accuracy, ...row }) => row));
   assert.deepEqual(await readCatalog(new Response(zlib.gunzipSync(gz))), rows, 'transparently decompressed response');
   const merged = mergeRows([{ country: 'GB', code: 'SW1A 1AA' }], [{ country: 'GB', code: 'SW1A1AA' }, { country: 'AE', code: '' }]);
   assert.deepEqual(merged.map((r) => r.country), ['GB', 'AE']);
@@ -383,4 +385,19 @@ test('explorer: map outlines are valid and cover the globe', () => {
     }
   }
   assert.ok(south === -90 && north > 80);
+});
+
+test('explorer: place search copes with accents, transcriptions, city names and a trailing country', async () => {
+  const { readCatalog, mergeRows } = await import('../docs/catalog.mjs');
+  const { foldName, searchPlaces, CITY_NAMES } = await import('../docs/search.mjs');
+  const world = await readCatalog(new Response(fs.readFileSync(new URL('../docs/world-places-postcodes.json.gz', import.meta.url))));
+  const seed = JSON.parse(fs.readFileSync(new URL('../docs/postcodes-seed.json', import.meta.url), 'utf8')).rows;
+  const rows = mergeRows(seed, world).map((r) => ({ ...r, fold: foldName(r.place), alt: foldName(r.ascii) }));
+  const first = (q) => { const r = searchPlaces(rows, q, countryCode)[0]; return r ? `${r.country} ${r.place}` : ''; };
+  for (const [q, want] of [
+    ['Munchen', 'DE München'], ['Muenchen', 'DE München'], ['Munich', 'DE München'], ['Mailand', 'IT Milano'], ['Lodz', 'PL Łódź'],
+    ['St. Gallen', 'CH Sankt Gallen'], ['Malmo', 'SE Malmö'], ['Berlin, Germany', 'DE Berlin'], ['Wien Österreich', 'AT Wien'], ['Quatschort', ''],
+  ]) assert.equal(first(q), want, q);
+  const names = new Set(rows.map((r) => r.place));
+  for (const local of Object.keys(CITY_NAMES)) assert.ok(names.has(local), `${local} is not in the bundled rows`);
 });
