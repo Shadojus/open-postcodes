@@ -61,7 +61,7 @@ const dir = createPostcodeDirectory();          // data/postcodes.sqlite if buil
 dir.search('10115', { country: 'DE' });         // exact + stored prefix, each country's best row first
 dir.locate('90210-1234');                       // fallback: { from: '90210-1234', to: '90210', kind: 'zip+4' }
 dir.nearest(52.52, 13.40);                      // reverse lookup with km
-dir.countries();                                // 250 × { code, name, system, parent, rows, coverage }
+dir.countries();                                // 252 × { code, name, system, parent, rows, coverage }
 dir.shareAlikeCsv('odbl').body;                 // RFC 4180 CSV with notice lines
 ```
 
@@ -90,7 +90,7 @@ Global flags: `--json`, `--db <file.sqlite>`, `--seed`.
 | Route | Purpose |
 | --- | --- |
 | `GET /health` | status, version, data mode, rows |
-| `GET /v1/countries` · `/v1/countries/{cc}` | 250 territories; one country's formats and coverage |
+| `GET /v1/countries` · `/v1/countries/{cc}` | 252 territories; one country's formats and coverage |
 | `GET /v1/validate?code=&country=` | grammar validation |
 | `GET /v1/parse?q=` | postcode + country hint in free text |
 | `GET /v1/postcodes/{code}?country=&limit=` | stored rows |
@@ -136,8 +136,8 @@ python -m unittest discover -s python/tests
 node tools/sync.mjs                               # refresh docs/ and python/ copies after editing src/grammar.mjs, src/countries.mjs or data/seed.json
 ```
 
-`src/grammar.mjs` and `src/countries.mjs` are the single source of truth; `docs/grammar.mjs`, `docs/countries.mjs`, `docs/postcodes-seed.json`, `data/grammar.json` and the Python package data are generated copies, and a test fails when they drift.
+`src/grammar.mjs` and `src/countries.mjs` are the single source of truth; `docs/grammar.mjs`, `docs/countries.mjs`, `docs/postcodes-seed.json`, `docs/world-places-postcodes.json.gz`, `data/grammar.json` and the Python package data are generated copies, and a test fails when they drift. `docs/land.json` holds the coastlines and borders of the explorer map, built from Natural Earth 1:50m (public domain) with `tools/build-land.mjs`.
 
 ## Licence
 
-Code: MIT © Shadojus. Data: see the table above. GeoNames data © GeoNames (CC BY 4.0); OpenStreetMap data © OpenStreetMap contributors (ODbL 1.0) — rows derived from ODbL sources stay under ODbL and are offered as a separate download.
+Code: MIT © Shadojus. Data: see the table above. GeoNames data © GeoNames (CC BY 4.0); map outlines of the explorer: Natural Earth (public domain); OpenStreetMap data © OpenStreetMap contributors (ODbL 1.0) — rows derived from ODbL sources stay under ODbL and are offered as a separate download.

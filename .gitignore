@@ -7,6 +7,7 @@
 *.gz
 !data/world-places-postcodes.json.gz
 !python/shadojus_postcodes/data/world-places-postcodes.json.gz
+!docs/world-places-postcodes.json.gz
 
 # Node & Python build/test artifacts
 node_modules/
