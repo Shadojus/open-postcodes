@@ -20,9 +20,13 @@
 ## Install
 
 ```sh
-npx @shadojus/open-postcodes lookup 10115 --country DE   # Node >= 22.5 (node:sqlite)
-pip install shadojus-postcodes                           # Python >= 3.9, stdlib only
+git clone https://github.com/Shadojus/open-postcodes && cd open-postcodes
+node src/cli.mjs lookup 10115 --country DE   # Node >= 22.5 (node:sqlite), nothing to install
+pip install "git+https://github.com/Shadojus/open-postcodes#subdirectory=python"   # Python >= 3.9, stdlib only
 ```
+
+> [!WARNING]
+> The packages are **not published on npm or PyPI**. Install from this repository only; a registry package named `@shadojus/open-postcodes` or `shadojus-postcodes` is not from this project unless this README says so.
 
 No runtime dependencies in either language (`"dependencies": {}`).
 
@@ -109,7 +113,7 @@ curl "http://localhost:8787/v1/validate?code=SW1A1AA&country=GB"
 JSON-RPC 2.0 over stdio, protocol `2024-11-05`. Tools: `postcode_lookup`, `postcode_locate`, `postcode_validate`, `postcode_parse`, `postcode_nearest`, `postal_country`.
 
 ```json
-{ "mcpServers": { "postcodes": { "command": "npx", "args": ["-y", "@shadojus/open-postcodes", "--mcp"] } } }
+{ "mcpServers": { "postcodes": { "command": "node", "args": ["/path/to/open-postcodes/src/cli.mjs", "--mcp"] } } }
 ```
 
 ## Python

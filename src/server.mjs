@@ -4,13 +4,15 @@
  * CORS *, SHA-256 ETag with 304, per-client rate limit (IPv6 grouped by /64). */
 import http from 'node:http';
 import crypto from 'node:crypto';
+import net from 'node:net';
 import { createPostcodeDirectory, validate, parse, VERSION, FORMATS, NO_POSTAL_SYSTEM, POSTAL_PARENT, PRECISION, countryCode, countryName } from './index.mjs';
 
 export const DEFAULT_PORT = 8787;
 
-/** Fixed-window limiter. IPv6 clients are grouped by their /64, IPv4 per address. */
+/** Fixed-window limiter. IPv6 clients are grouped by their /64, IPv4 per address.
+ * Memory and work per request stay bounded: at `maxKeys` clients the oldest window is dropped. */
 export class RateLimiter {
-  constructor({ limit = 120, windowMs = 60_000, now = () => Date.now() } = {}) { Object.assign(this, { limit, windowMs, now, hits: new Map() }); }
+  constructor({ limit = 120, windowMs = 60_000, maxKeys = 10_000, now = () => Date.now() } = {}) { Object.assign(this, { limit, windowMs, maxKeys, now, hits: new Map() }); }
   static key(ip) {
     const addr = String(ip || '').replace(/^::ffff:/, '');
     if (!addr.includes(':')) return addr || 'unknown';
@@ -24,9 +26,12 @@ export class RateLimiter {
   take(ip) {
     const key = RateLimiter.key(ip), t = this.now();
     let entry = this.hits.get(key);
-    if (!entry || t - entry.start >= this.windowMs) { entry = { start: t, count: 0 }; this.hits.set(key, entry); }
+    if (!entry || t - entry.start >= this.windowMs) {
+      this.hits.delete(key); // re-insert, so the Map stays ordered by window start
+      if (this.hits.size >= this.maxKeys) this.hits.delete(this.hits.keys().next().value);
+      entry = { start: t, count: 0 }; this.hits.set(key, entry);
+    }
     entry.count++;
-    if (this.hits.size > 10_000) for (const [k, v] of this.hits) if (t - v.start >= this.windowMs) this.hits.delete(k);
     return { ok: entry.count <= this.limit, remaining: Math.max(0, this.limit - entry.count), resetMs: entry.start + this.windowMs - t };
   }
 }
@@ -55,15 +60,37 @@ export const OPENAPI = Object.freeze({
   },
 });
 
+/** The client address. Behind a trusted proxy only the LAST X-Forwarded-For entry counts:
+ * the proxy appended it, everything before it is whatever the client sent. */
+export function clientIp(req, trustProxy = false) {
+  if (trustProxy) {
+    const last = String(req.headers['x-forwarded-for'] || '').split(',').at(-1).trim();
+    if (net.isIP(last)) return last;
+  }
+  return req.socket.remoteAddress;
+}
+
 /**
  * Build the request handler. `directory` defaults to the bundled data.
+ * `trustProxy`: only behind your own reverse proxy that appends X-Forwarded-For.
+ * `onError` receives unexpected errors; clients only see a generic 500.
  * @returns {(req: http.IncomingMessage, res: http.ServerResponse) => void}
  */
-export function createHandler({ directory = createPostcodeDirectory(), limiter = new RateLimiter(), trustProxy = false } = {}) {
+export function createHandler({ directory = createPostcodeDirectory(), limiter = new RateLimiter(), trustProxy = false,
+  onError = (error) => console.error('open-postcodes:', error) } = {}) {
+  const csvCache = new Map(); // slug → { signature, csv }: a full export is too costly to rebuild per request
+  const shareAlikeCsv = (slug) => {
+    const signature = directory.signature(), hit = csvCache.get(slug);
+    if (hit?.signature === signature) return hit.csv;
+    const csv = directory.shareAlikeCsv(slug);
+    if (csv) csvCache.set(slug, { signature, csv });
+    return csv;
+  };
   const send = (req, res, status, body, { type = 'application/json; charset=utf-8', cache = 'public, max-age=300' } = {}) => {
     const text = typeof body === 'string' ? body : JSON.stringify(body);
     const etag = `"${crypto.createHash('sha256').update(text).digest('base64url').slice(0, 32)}"`;
-    const headers = { 'content-type': type, etag, 'cache-control': cache, 'x-content-type-options': 'nosniff' };
+    const headers = { 'content-type': type, etag, 'cache-control': cache, 'x-content-type-options': 'nosniff',
+      'content-security-policy': "default-src 'none'; frame-ancestors 'none'", 'referrer-policy': 'no-referrer' };
     if (status === 200 && String(req.headers['if-none-match'] || '').split(/\s*,\s*/).includes(etag)) { res.writeHead(304, headers); return res.end(); }
     res.writeHead(status, { ...headers, 'content-length': Buffer.byteLength(text) });
     res.end(req.method === 'HEAD' ? undefined : text);
@@ -78,8 +105,7 @@ export function createHandler({ directory = createPostcodeDirectory(), limiter =
     res.setHeader('access-control-expose-headers', 'etag, x-ratelimit-remaining');
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     if (req.method !== 'GET' && req.method !== 'HEAD') return fail(req, res, 405, 'method_not_allowed', 'Only GET and HEAD.');
-    const ip = (trustProxy && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress;
-    const quota = limiter.take(ip);
+    const quota = limiter.take(clientIp(req, trustProxy));
     res.setHeader('x-ratelimit-remaining', String(quota.remaining));
     if (!quota.ok) { res.setHeader('retry-after', String(Math.ceil(quota.resetMs / 1000))); return fail(req, res, 429, 'rate_limited', 'Too many requests.'); }
     let url;
@@ -120,21 +146,25 @@ export function createHandler({ directory = createPostcodeDirectory(), limiter =
           shareAlike: directory.shareAlikeGroups().map(({ slug, license, licenseUrl, ids }) => ({ slug, license, licenseUrl, sources: ids, href: `/v1/share-alike/${slug}.csv` })) });
       }
       if ((m = /^\/v1\/share-alike\/([a-z0-9-]{1,40})\.csv$/.exec(route))) {
-        const csv = directory.shareAlikeCsv(m[1]);
+        const csv = shareAlikeCsv(m[1]);
         if (!csv) return fail(req, res, 404, 'not_found', `No share-alike group: ${m[1]}`);
         res.setHeader('content-disposition', `attachment; filename="open-postcodes-${csv.slug}.csv"`);
         return send(req, res, 200, csv.body, { type: 'text/csv; charset=utf-8; header=present' });
       }
       return fail(req, res, 404, 'not_found', 'No such route. See /openapi.json');
     } catch (error) {
-      return fail(req, res, 500, 'internal_error', String(error?.message || error).slice(0, 200));
+      onError(error); // may name local paths: log it, never send it
+      return fail(req, res, 500, 'internal_error', 'Internal error.');
     }
   };
 }
 
 /** Start a server; resolves with the listening http.Server. */
 export function startServer({ port = DEFAULT_PORT, host = '127.0.0.1', ...options } = {}) {
-  const server = http.createServer(createHandler(options));
+  // Tight limits: requests have no body and short URLs, slow or idle clients are dropped.
+  const server = http.createServer({ maxHeaderSize: 8192, headersTimeout: 10_000, requestTimeout: 15_000, keepAliveTimeout: 5_000,
+    connectionsCheckingInterval: 5_000 }, createHandler(options));
+  server.maxConnections = 512;
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, host, () => resolve(server));
