@@ -60,6 +60,13 @@ export const OPENAPI = Object.freeze({
   },
 });
 
+/** Drop trailing slashes in linear time; /\/+$/ backtracks quadratically on long slash runs. */
+function trimSlashes(path) {
+  let end = path.length;
+  while (end && path[end - 1] === '/') end--;
+  return path.slice(0, end);
+}
+
 /** The client address. Behind a trusted proxy only the LAST X-Forwarded-For entry counts:
  * the proxy appended it, everything before it is whatever the client sent. */
 export function clientIp(req, trustProxy = false) {
@@ -91,7 +98,7 @@ export function createHandler({ directory = createPostcodeDirectory(), limiter =
     const etag = `"${crypto.createHash('sha256').update(text).digest('base64url').slice(0, 32)}"`;
     const headers = { 'content-type': type, etag, 'cache-control': cache, 'x-content-type-options': 'nosniff',
       'content-security-policy': "default-src 'none'; frame-ancestors 'none'", 'referrer-policy': 'no-referrer' };
-    if (status === 200 && String(req.headers['if-none-match'] || '').split(/\s*,\s*/).includes(etag)) { res.writeHead(304, headers); return res.end(); }
+    if (status === 200 && String(req.headers['if-none-match'] || '').split(',').some((tag) => tag.trim() === etag)) { res.writeHead(304, headers); return res.end(); }
     res.writeHead(status, { ...headers, 'content-length': Buffer.byteLength(text) });
     res.end(req.method === 'HEAD' ? undefined : text);
   };
@@ -112,7 +119,7 @@ export function createHandler({ directory = createPostcodeDirectory(), limiter =
     try { url = new URL(req.url, 'http://localhost'); } catch { return fail(req, res, 400, 'bad_request', 'Malformed URL.'); }
     const q = (name) => url.searchParams.get(name) ?? '';
     let route;
-    try { route = decodeURIComponent(url.pathname).replace(/\/+$/, '') || '/'; } catch { return fail(req, res, 400, 'bad_request', 'Malformed path.'); }
+    try { route = trimSlashes(decodeURIComponent(url.pathname)) || '/'; } catch { return fail(req, res, 400, 'bad_request', 'Malformed path.'); }
     try {
       if (route === '/' || route === '/health') return send(req, res, 200, { status: 'ok', name: '@shadojus/open-postcodes', version: VERSION, mode: directory.mode(), rows: directory.coverage().rows, countries: 252 }, { cache: 'no-store' });
       if (route === '/openapi.json') return send(req, res, 200, OPENAPI);
