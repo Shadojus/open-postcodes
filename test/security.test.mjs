@@ -44,6 +44,21 @@ test('unexpected errors stay on the server; responses carry protective headers',
   } finally { server.closeAllConnections(); server.close(); dir.close(); }
 });
 
+test('long runs of slashes or blanks cost linear time', async () => {
+  const server = await startServer({ port: 0, directory: createPostcodeDirectory({ seedOnly: true }) });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const etag = (await fetch(`${base}/health/`)).headers.get('etag'); // trailing slash still works, and warms up
+    const start = performance.now();
+    for (let i = 0; i < 20; i++) {
+      assert.equal((await fetch(`${base}/a${'/'.repeat(7000)}x`)).status, 404);
+      assert.equal((await fetch(`${base}/health`, { headers: { 'if-none-match': `"a"${' '.repeat(6000)}x` } })).status, 200);
+    }
+    assert.ok(performance.now() - start < 1000, 'quadratic matching took seconds here');
+    assert.equal((await fetch(`${base}/health`, { headers: { 'if-none-match': `"a" , ${etag}` } })).status, 304);
+  } finally { server.closeAllConnections(); server.close(); }
+});
+
 test('supply chain: no unpublished registry names, no install scripts, pinned actions', () => {
   for (const file of ['README.md', 'docs/explorer.js']) {
     assert.doesNotMatch(read(file), /npx (?:-y )?@shadojus|"@shadojus\/open-postcodes", ?"--mcp"|pip install shadojus-postcodes/, file);
