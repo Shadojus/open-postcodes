@@ -1,14 +1,14 @@
 import * as G from './grammar.mjs';
 import { COUNTRIES, countryCode, countryName } from './countries.mjs';
+import { createMap } from './map.mjs';
+import { mergeRows, readCatalog } from './catalog.mjs';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const NS = 'http://www.w3.org/2000/svg';
 const sysOf = (cc) => G.FORMATS[cc]?.system || (G.NO_POSTAL_SYSTEM.includes(cc) ? 'none' : 'unknown');
 const flagName = (cc) => countryName(cc) || cc;
 
 let rows = [];
-let selected = -1;
 
 /* ── precision badge ─────────────────────────────────────────────────── */
 function precBadge(p) {
@@ -44,24 +44,33 @@ function matchRows(parsed) {
   const ccs = new Set();
   if (parsed.countryHint) family(parsed.countryHint).forEach((c) => ccs.add(c));
   else G.countriesFor(parsed.code).forEach((c) => family(c).forEach((f) => ccs.add(f)));
-  const out = [];
+  const out = [], keys = new Map();
   for (const r of rows) {
     if (!ccs.has(r.country)) continue;
-    const rn = G.normalise(r.code);
-    let hit = rn === norm;
-    if (!hit) hit = G.keysFor(parsed.code, r.country).some((k) => k.key === rn);
-    if (hit) out.push(r);
+    if (!r.norm) continue;
+    if (!keys.has(r.country)) keys.set(r.country, new Set([norm, ...G.keysFor(parsed.code, r.country).map((k) => k.key)]));
+    if (keys.get(r.country).has(r.norm)) out.push(r);
   }
-  return out;
+  return out.sort((a, b) => (b.norm === norm) - (a.norm === norm));
+}
+
+const fold = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+function matchPlaces(text) {
+  const q = fold(text).trim();
+  if (q.length < 2) return [];
+  const rank = (r) => (r.fold === q ? 0 : r.fold.startsWith(q) ? 1 : 2);
+  return rows.filter((r) => r.fold.includes(q)).sort((a, b) => rank(a) - rank(b));
 }
 
 function card(r, extra = '') {
-  const i = rows.indexOf(r);
-  return `<div class="card" tabindex="0" role="button" data-i="${i}">
-    <span class="code">${esc(r.code)}</span>
-    <span class="where">${esc(r.place)}${r.district && r.district !== r.place ? ', ' + esc(r.district) : ''}<br><span class="sub">${esc(r.region)} · ${esc(flagName(r.country))} (${esc(r.country)}) · ${r.lat.toFixed(3)}, ${r.lng.toFixed(3)}</span></span>
+  return `<div class="card" tabindex="0" role="button" data-i="${r.i}">
+    <span class="code">${esc(r.code || '—')}</span>
+    <span class="where">${esc(r.place)}${r.district && r.district !== r.place ? ', ' + esc(r.district) : ''}<br><span class="sub">${esc(r.region)} · ${esc(flagName(r.country))} (${esc(r.country)}) · ${r.point ? `${r.lat.toFixed(3)}, ${r.lng.toFixed(3)}` : 'no position'}</span></span>
     ${extra}${precBadge(r.precision)}</div>`;
 }
+
+const MAX_CARDS = 12;
+const list = (found) => found.slice(0, MAX_CARDS).map((r) => card(r)).join('') + (found.length > MAX_CARDS ? `<p class="dim">… and ${(found.length - MAX_CARDS).toLocaleString('en')} more matches. Add a country or place to narrow it down.</p>` : '');
 
 function runLookup() {
   const text = $('q').value;
@@ -70,54 +79,22 @@ function runLookup() {
   const kv = (k, v) => `<span class="kv">${k}: <b>${esc(v || '—')}</b></span>`;
   $('parsed').innerHTML = `<div>${highlight(text, p.spans)}</div><div>${kv('code', p.code)} · ${kv('country', p.countryHint ? `${p.countryHint} ${countryName(p.countryHint)}` : '')} · ${kv('via', p.hintSource)} · ${kv('place words', (p.placeWords || []).join(' '))}${p.weak ? ' · <span style="color:var(--am)">weak match</span>' : ''}</div>`;
   const found = p.code ? matchRows(p) : [];
-  if (!p.code) $('results').innerHTML = '<p class="dim">No postcode found in the text.</p>';
-  else if (!found.length) {
+  if (!p.code) {
+    const places = matchPlaces(text);
+    $('results').innerHTML = places.length ? list(places) : '<p class="dim">No postcode and no known place found in the text.</p>';
+  } else if (!found.length) {
     const cs = G.countriesFor(p.code);
-    $('results').innerHTML = `<p class="dim">No seed row for <code>${esc(p.code)}</code>. The grammar accepts it in: ${esc(cs.slice(0, 24).join(', ') || 'no country')}${cs.length > 24 ? '…' : ''}. The seed holds only ${rows.length} rows.</p>`;
-  } else $('results').innerHTML = found.map((r) => card(r)).join('');
+    $('results').innerHTML = `<p class="dim">No bundled row for <code>${esc(p.code)}</code>. The grammar accepts it in: ${esc(cs.slice(0, 24).join(', ') || 'no country')}${cs.length > 24 ? '…' : ''}. This page bundles ${rows.length.toLocaleString('en')} rows; build the full directory for complete coverage.</p>`;
+  } else $('results').innerHTML = list(found);
 }
 
 /* ── 2. map ──────────────────────────────────────────────────────────── */
-const W = 720, H = 360;
-const X = (lng) => (lng + 180) / 360 * W;
-const Y = (lat) => (90 - lat) / 180 * H;
-let svg, picked = { lat: 20, lng: 0 };
-
-function el(name, attrs, parent) {
-  const e = document.createElementNS(NS, name);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(e);
-  return e;
-}
-
-function drawMap() {
-  svg = $('svgmap');
-  svg.innerHTML = '';
-  el('rect', { width: W, height: H, fill: '#05070b' }, svg);
-  for (let lng = -180; lng <= 180; lng += 30) {
-    el('line', { x1: X(lng), x2: X(lng), y1: 0, y2: H, class: lng === 0 ? 'grat eq' : 'grat' }, svg);
-    if (lng < 180) el('text', { x: X(lng) + 2, y: H - 3 }, svg).textContent = lng + '°';
-  }
-  for (let lat = -60; lat <= 60; lat += 30) {
-    el('line', { x1: 0, x2: W, y1: Y(lat), y2: Y(lat), class: lat === 0 ? 'grat eq' : 'grat' }, svg);
-    el('text', { x: 2, y: Y(lat) - 2 }, svg).textContent = lat + '°';
-  }
-  rows.forEach((r, i) => {
-    if (G.PRECISION[r.precision]?.point === false) return;
-    const c = el('circle', { cx: X(r.lng).toFixed(1), cy: Y(r.lat).toFixed(1), r: 2.2, class: 'pt', 'data-i': i }, svg);
-    el('title', {}, c).textContent = `${r.code} ${r.place} (${r.country})`;
-  });
-  el('g', { id: 'overlay' }, svg);
-}
+let map = null, picked = { lat: 20, lng: 0 };
 
 function mark(i) {
-  svg.querySelectorAll('.pt.on').forEach((n) => n.classList.remove('on'));
   document.querySelectorAll('.card.on').forEach((n) => n.classList.remove('on'));
-  selected = i;
-  if (i < 0) return;
-  const pt = svg.querySelector(`.pt[data-i="${i}"]`);
-  if (pt) { pt.classList.add('on'); pt.setAttribute('r', 4); svg.appendChild(pt); setTimeout(() => pt.setAttribute('r', 2.2), 1500); }
-  document.querySelectorAll(`.card[data-i="${i}"]`).forEach((n) => n.classList.add('on'));
+  if (i >= 0) document.querySelectorAll(`.card[data-i="${i}"]`).forEach((n) => n.classList.add('on'));
+  map?.select(i);
 }
 
 const rad = (d) => d * Math.PI / 180;
@@ -128,33 +105,25 @@ function haversine(a, b, c, d) {
 
 function reverse(lat, lng) {
   picked = { lat, lng };
-  const ov = svg.querySelector('#overlay');
-  ov.innerHTML = '';
-  el('circle', { cx: X(lng), cy: Y(lat), r: 3, class: 'pick' }, ov);
-  el('circle', { cx: X(lng), cy: Y(lat), r: 8, class: 'ring' }, ov);
-  const near = rows.map((r, i) => ({ r, i, km: haversine(lat, lng, r.lat, r.lng) }))
-    .filter((x) => G.PRECISION[x.r.precision]?.point !== false)
+  map?.pick(picked);
+  const near = rows.map((r) => ({ r, km: r.point ? haversine(lat, lng, r.lat, r.lng) : Infinity }))
+    .filter((x) => x.km < Infinity)
     .sort((a, b) => a.km - b.km).slice(0, 6);
-  $('revout').textContent = `Point ${lat.toFixed(2)}°, ${lng.toFixed(2)}° — nearest ${near.length} seed rows (approximate):`;
-  $('revlist').innerHTML = near.map((x) => card(x.r, `<span class="km">${Math.round(x.km).toLocaleString('en')} km</span>`)).join('');
+  $('revout').textContent = `Point ${lat.toFixed(2)}°, ${lng.toFixed(2)}° — nearest ${near.length} rows (approximate):`;
+  $('revlist').innerHTML = near.map((x) => card(x.r, `<span class="km">${x.km < 10 ? x.km.toFixed(1) : Math.round(x.km).toLocaleString('en')} km</span>`)).join('');
 }
 
-function mapEvents() {
-  svg.addEventListener('click', (e) => {
-    const pt = e.target.closest?.('.pt');
-    const m = svg.getScreenCTM();
-    if (!m) return;
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-    const lng = Math.max(-180, Math.min(180, p.x / W * 360 - 180)), lat = Math.max(-90, Math.min(90, 90 - p.y / H * 180));
-    reverse(lat, lng);
-    if (pt) { const i = +pt.dataset.i; mark(i); }
+function startMap(land) {
+  map = createMap($('worldmap'), {
+    rows,
+    land,
+    onPoint: reverse,
+    onRow: (i) => { reverse(rows[i].lat, rows[i].lng); mark(i); },
+    onStep: (dLat, dLng) => reverse(Math.max(-90, Math.min(90, picked.lat + dLat)), Math.max(-180, Math.min(180, picked.lng + dLng))),
+    onEnter: () => reverse(picked.lat, picked.lng),
+    tip: (r) => `${r.code || 'no postcode'} · ${r.place} (${r.country})`,
   });
-  svg.addEventListener('keydown', (e) => {
-    const step = e.shiftKey ? 15 : 5;
-    const d = { ArrowLeft: [0, -step], ArrowRight: [0, step], ArrowUp: [step, 0], ArrowDown: [-step, 0] }[e.key];
-    if (d) { e.preventDefault(); reverse(Math.max(-90, Math.min(90, picked.lat + d[0])), Math.max(-180, Math.min(180, picked.lng + d[1]))); }
-    else if (e.key === 'Enter') { e.preventDefault(); reverse(picked.lat, picked.lng); }
-  });
+  document.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => map.zoom(b.dataset.zoom)));
 }
 
 /* shared card click / keyboard */
@@ -165,7 +134,7 @@ function cardEvents() {
     if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
     mark(+c.dataset.i);
-    c.classList.add('on');
+    map?.show(+c.dataset.i);
   };
   for (const id of ['results', 'revlist']) { $(id).addEventListener('click', act); $(id).addEventListener('keydown', act); }
 }
@@ -268,17 +237,20 @@ async function boot() {
   $('q').addEventListener('input', runLookup);
   document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => { $('q').value = b.dataset.q; runLookup(); }));
   cardEvents();
-  try {
-    const res = await fetch('./postcodes-seed.json');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    rows = data.rows || [];
-    const nc = new Set(rows.map((r) => r.country)).size;
-    $('meta').textContent = `seed v${data.version} · ${data.mode} · built ${data.builtAt} · ${rows.length} rows · ${nc} countries — ${data.note || ''}`;
-  } catch (err) {
-    $('meta').textContent = 'Seed data could not be loaded: ' + err.message;
-  }
-  drawMap(); mapEvents();
+  const get = async (url) => { const res = await fetch(url); if (!res.ok) throw new Error(`HTTP ${res.status}`); return res; };
+  const [seed, world, land] = await Promise.allSettled([
+    get('./postcodes-seed.json').then((r) => r.json()),
+    get('./world-places-postcodes.json.gz').then(readCatalog),
+    get('./land.json').then((r) => r.json()),
+  ]);
+  rows = mergeRows(seed.value?.rows || [], world.value || []).map((r, i) => ({
+    ...r, i, norm: G.normalise(r.code), fold: fold(r.place),
+    point: Number.isFinite(r.lat) && Number.isFinite(r.lng) && G.PRECISION[r.precision]?.point !== false,
+  }));
+  const failed = [['seed', seed], ['world catalog', world], ['map outlines', land]].filter(([, x]) => x.status === 'rejected').map(([n]) => n);
+  $('meta').textContent = `${rows.length.toLocaleString('en')} rows · ${new Set(rows.map((r) => r.country)).size} countries and territories · built ${seed.value?.builtAt?.slice(0, 10) || '—'}`
+    + (failed.length ? ` · could not load: ${failed.join(', ')}` : '');
+  startMap(land.value);
   runLookup();
 }
 boot();

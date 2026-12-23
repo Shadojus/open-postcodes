@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
@@ -344,4 +345,42 @@ test('MCP (direct entrypoint): node src/mcp.mjs starts via isMain guard', async 
   await new Promise((resolve) => child.on('close', resolve));
   const reply = JSON.parse(out.trim());
   assert.equal(reply.result.serverInfo.name, 'open-postcodes');
+});
+
+/* ── Explorer (docs/) ──────────────────────────────────────────────────── */
+test('explorer: catalog decoding matches the package and seed rows win', async () => {
+  const { readCatalog, mergeRows } = await import('../docs/catalog.mjs');
+  const { readWorldCatalog } = await import('../src/index.mjs');
+  const gz = fs.readFileSync(path.join(root, 'docs', 'world-places-postcodes.json.gz'));
+  const rows = await readCatalog(new Response(gz));
+  assert.deepEqual(rows, readWorldCatalog().map(({ accuracy, ...row }) => row));
+  assert.deepEqual(await readCatalog(new Response(zlib.gunzipSync(gz))), rows, 'transparently decompressed response');
+  const merged = mergeRows([{ country: 'GB', code: 'SW1A 1AA' }], [{ country: 'GB', code: 'SW1A1AA' }, { country: 'AE', code: '' }]);
+  assert.deepEqual(merged.map((r) => r.country), ['GB', 'AE']);
+});
+
+test('explorer: map view stays inside the world and zooms around the pointer', async () => {
+  const { clampView, zoomAt } = await import('../docs/map.mjs');
+  assert.deepEqual(clampView({ lng: 500, lat: -500, k: 0 }, 720, 360), { k: 2, lng: 0, lat: 0 });
+  const before = { k: 8, lng: 10, lat: 50 }, after = zoomAt(before, 720, 360, 500, 100, 2);
+  const lngAt = (v) => v.lng + (500 - 360) / v.k, latAt = (v) => v.lat - (100 - 180) / v.k;
+  assert.equal(after.k, 16);
+  assert.ok(Math.abs(lngAt(after) - lngAt(before)) < 1e-9 && Math.abs(latAt(after) - latAt(before)) < 1e-9);
+});
+
+test('explorer: map outlines are valid and cover the globe', () => {
+  const { rings, prec, source } = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'land.json'), 'utf8'));
+  assert.match(source, /Natural Earth/);
+  let south = 90, north = -90;
+  for (const ring of rings) {
+    assert.ok(ring.length >= 8 && ring.length % 2 === 0);
+    let x = 0, y = 0;
+    for (let i = 0; i < ring.length; i += 2) {
+      if (i) assert.ok(Math.abs(ring[i]) <= 360 * prec);
+      x += ring[i]; y += ring[i + 1];
+      assert.ok(Math.abs(y) <= 90 * prec && Math.abs(x) <= 540 * prec);
+      south = Math.min(south, y / prec); north = Math.max(north, y / prec);
+    }
+  }
+  assert.ok(south === -90 && north > 80);
 });

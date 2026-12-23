@@ -2,6 +2,7 @@
 // Regenerates every derived copy from the single sources of truth:
 //   src/grammar.mjs + src/countries.mjs  → docs/grammar.mjs, docs/countries.mjs
 //   grammar + countries (as plain data)   → data/grammar.json, python/shadojus_postcodes/data/grammar.json
+//   data/world-places-postcodes.json.gz     → docs/world-places-postcodes.json.gz
 //   data/seed.json                         → docs/postcodes-seed.json, python/shadojus_postcodes/data/seed.json
 // `node tools/sync.mjs --check` exits 1 when a copy has drifted (CI and tests use it).
 import fs from 'node:fs';
@@ -20,6 +21,7 @@ export function expectedFiles() {
     'docs/grammar.mjs': read('src/grammar.mjs'),
     'docs/countries.mjs': read('src/countries.mjs'),
     'docs/postcodes-seed.json': seed,
+    'docs/world-places-postcodes.json.gz': fs.readFileSync(path.join(root, 'data/world-places-postcodes.json.gz')),
     'data/grammar.json': grammar,
     'python/shadojus_postcodes/data/grammar.json': grammar,
     'python/shadojus_postcodes/data/seed.json': seed,
@@ -30,8 +32,7 @@ export function drift() {
   const out = [];
   for (const [rel, body] of Object.entries(expectedFiles())) {
     const file = path.join(root, rel);
-    const have = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
-    if (have !== body) out.push(rel);
+    if (!fs.existsSync(file) || !fs.readFileSync(file).equals(Buffer.from(body))) out.push(rel);
   }
   return out;
 }
