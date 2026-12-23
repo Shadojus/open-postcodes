@@ -7,6 +7,7 @@ export function catalogRows(raw) {
     country: t[0], code: t[1] || '', place: t[2] || '', region: t[3] || '', district: t[4] || '',
     lat: t[5], lng: t[6],
     precision: raw.precisions?.[t[8]] || 'locality-centre', source: raw.sources?.[t[9]] || 'geonames-cities',
+    pop: t[10] || 0, ascii: t[12] || '',
   }));
 }
 
