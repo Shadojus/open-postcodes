@@ -47,7 +47,7 @@ def main(args=None):
     add_common(p_nearest)
 
     # countries
-    p_countries = subparsers.add_parser("countries", help="List all 250 countries and territories")
+    p_countries = subparsers.add_parser("countries", help="List all 252 countries and territories")
     add_common(p_countries)
 
     # coverage

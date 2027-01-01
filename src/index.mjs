@@ -29,7 +29,7 @@ export const VERSION = '1.0.0';
 export const POSTCODE_MAX_LENGTH = 20;
 const NO_POSTAL_SET = new Set(NO_POSTAL_SYSTEM);
 
-/** parse() with the 250 country names and aliases ("Italien 28100", "Sydney NSW 2000"). */
+/** parse() with the 252 country names and aliases ("Italien 28100", "Sydney NSW 2000"). */
 export const parse = (raw, options = {}) => G.parse(raw, { countryOf: countryCode, ...options });
 export const normalisePostcode = (value) => String(value ?? '').normalize('NFKC').trim().toUpperCase().replace(/[\s\-\u2010-\u2014]+/g, '');
 /** Keep the entered spelling; never silently truncate a code into another code. */

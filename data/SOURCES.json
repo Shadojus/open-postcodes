@@ -40,7 +40,7 @@
       "file": "planet-postal-centroids.ndjson",
       "dataDate": "2026-10-01",
       "retrievedAt": "2026-10-07",
-      "additionalNotice": "Parallel Share-Alike CSV export available via exportShareAlikeCsv('odbl') and GET /v1/share-alike/odbl.csv.gz."
+      "additionalNotice": "Parallel Share-Alike CSV export available via shareAlikeCsv('odbl') and GET /v1/share-alike/odbl.csv."
     },
     {
       "id": "ibge-cnefe",
