@@ -32,7 +32,7 @@ No runtime dependencies in either language (`"dependencies": {}`).
 
 ## Data
 
-The package bundles a curated **~230-row global seed** (`data/seed.json`) plus a compressed **18,171-row world places & postal hubs catalog** (`data/world-places-postcodes.json.gz`, covering **all 252 ISO countries & territories** with 18,397 combined rows) that are loaded into an in-memory SQLite database, so lookups and reverse geocoding work out of the box across every country on Earth. For full fine-grained street/postcode coverage, build a local directory from GeoNames:
+The package bundles a curated **226-row global seed** (`data/seed.json`) plus a compressed **18,171-row world places & postal hubs catalog** (`data/world-places-postcodes.json.gz`, covering **all 252 ISO countries & territories** with 18,397 combined rows) that are loaded into an in-memory SQLite database, so lookups and reverse geocoding work out of the box across every country on Earth. For full fine-grained street/postcode coverage, build a local directory from GeoNames:
 
 ```sh
 curl -LO https://download.geonames.org/export/zip/allCountries.zip
@@ -45,6 +45,7 @@ The builder streams the TSV into `node:sqlite`, assigns honest precision by code
 | Source | Licence | Share-alike |
 | --- | --- | --- |
 | GeoNames Postal Code Gazetteer | CC BY 4.0 | no |
+| GeoNames World Cities & Country Gazetteer (cities15000, countryInfo) | CC BY 4.0 | no |
 | OpenStreetMap postal boundaries & address centroids | ODbL 1.0 | **yes** → `/v1/share-alike/odbl.csv` |
 | IBGE CNEFE census address centroids (Brazil) | CC BY 4.0 | no |
 | National postal operator schedules (zones, post offices) | public reference data | no |
