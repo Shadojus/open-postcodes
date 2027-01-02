@@ -1138,7 +1138,7 @@ class PostcodeDirectory:
         return out
 
     def countries(self):
-        """List all 250 countries with system, parent, and stored row count."""
+        """List all 252 countries with system, parent, and stored row count."""
         counts = {}
         if self._is_sqlite:
             cursor = self._conn.execute("SELECT country, normalized, code FROM postal")

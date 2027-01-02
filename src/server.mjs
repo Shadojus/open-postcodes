@@ -43,12 +43,12 @@ const ok = (description) => ({ 200: { description, content: { 'application/json'
 export const OPENAPI = Object.freeze({
   openapi: '3.1.0',
   info: { title: 'open-postcodes', version: VERSION, license: { name: 'MIT', identifier: 'MIT' },
-    description: 'Global 250-territory postal grammar and local postcode directory. Postal points are approximate location aids, never proof of a deliverable address.' },
+    description: 'Global 252-territory postal grammar and local postcode directory. Postal points are approximate location aids, never proof of a deliverable address.' },
   servers: [{ url: `http://localhost:${DEFAULT_PORT}` }],
   paths: {
     '/health': { get: { summary: 'Liveness and data mode', responses: ok('Health') } },
     '/openapi.json': { get: { summary: 'This document', responses: ok('OpenAPI 3.1 document') } },
-    '/v1/countries': { get: { summary: 'All 250 countries/territories with postal system, parent and row counts', responses: ok('Countries') } },
+    '/v1/countries': { get: { summary: 'All 252 countries/territories with postal system, parent and row counts', responses: ok('Countries') } },
     '/v1/countries/{cc}': { get: { summary: 'One country: grammar formats and coverage', parameters: [pp('cc', 'ISO 3166-1 alpha-2, name or alias')], responses: { ...ok('Country'), 404: { description: 'Unknown country' } } } },
     '/v1/validate': { get: { summary: 'Validate a postcode against a country grammar', parameters: [qp('code', 'Postcode as typed', true), qp('country', 'Country code, name or alias', true)], responses: ok('Validation') } },
     '/v1/parse': { get: { summary: 'Find the postcode and country hint in free text', parameters: [qp('q', 'Free text, e.g. "D-80331 München"', true)], responses: ok('Parse result') } },

@@ -1,4 +1,4 @@
-// Grammar contract: 250 territories, 52 without postcodes, shared systems, fallbacks, parse().
+// Grammar contract: 252 territories, 52 without postcodes, shared systems, fallbacks, parse().
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../src/grammar.mjs';

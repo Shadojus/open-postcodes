@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "shadojus-postcodes"
 version = "1.0.0"
-description = "Zero-dependency global 250-territory postal grammar and geocoding directory SDK"
+description = "Zero-dependency global 252-territory postal grammar and geocoding directory SDK"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }

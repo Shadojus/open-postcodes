@@ -1,6 +1,6 @@
 # shadojus-postcodes
 
-Zero-dependency Python SDK and CLI for global 250-territory postal grammar validation, local geocoding lookup, and reverse geocoding.
+Zero-dependency Python SDK and CLI for global 252-territory postal grammar validation, local geocoding lookup, and reverse geocoding.
 
 ## Installation
 
@@ -11,7 +11,7 @@ pip install .
 ## Features
 
 - **Zero dependencies**: standard library only (`sqlite3`, `re`, `unicodedata`, `json`).
-- **250 countries and territories**: full ISO 3166-1 coverage plus XK (Kosovo).
+- **252 countries and territories**: the 249 ISO 3166-1 codes plus XK (Kosovo) and the transitional codes AN and CS.
 - **Validation**: validates postcode formats, detecting full codes and partial codes.
 - **Directory**: local offline geocoding and reverse geocoding via bundled seed or optional SQLite database.
 

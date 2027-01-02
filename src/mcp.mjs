@@ -15,7 +15,7 @@ export const TOOLS = Object.freeze([
     inputSchema: { type: 'object', properties: { code: s('Postcode as typed'), country: s('Optional ISO2 code, name or alias'), limit: n('1-50') }, required: ['code'] } },
   { name: 'postcode_locate', description: 'Every country reading of a postcode with coarser fallbacks (ZIP+4→ZIP, Eircode→routing key, GB unit→district).',
     inputSchema: { type: 'object', properties: { code: s('Postcode'), country: s('Optional country') }, required: ['code'] } },
-  { name: 'postcode_validate', description: 'Validate a postcode against one of 250 country grammars (own, shared with a parent, or no postal system).',
+  { name: 'postcode_validate', description: 'Validate a postcode against one of 252 country grammars (own, shared with a parent, or no postal system).',
     inputSchema: { type: 'object', properties: { code: s('Postcode'), country: s('ISO2 code, name or alias') }, required: ['code', 'country'] } },
   { name: 'postcode_parse', description: 'Find the postcode and the country hint in free text ("D-80331 München", "Sydney NSW 2000").',
     inputSchema: { type: 'object', properties: { text: s('Free text') }, required: ['text'] } },
