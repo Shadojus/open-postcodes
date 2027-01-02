@@ -401,6 +401,70 @@ class TestPostcodes(unittest.TestCase):
         self.assertEqual(p2.returncode, 0, p2.stderr)
         self.assertEqual(json.loads(p2.stdout)["countryHint"], "DE")
 
+    def test_24_crown_dependency_guernsey_maps_to_gg_not_gy(self):
+        """24. GeoNames GB-stored GY postcodes belong to Guernsey (GG), not Guyana (GY)."""
+        with tempfile.NamedTemporaryFile(suffix=".sqlite", delete=False) as f:
+            temp_db = f.name
+        try:
+            conn = sqlite3.connect(temp_db)
+            conn.execute("CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);")
+            conn.execute("""CREATE TABLE postal (
+                country TEXT NOT NULL, code TEXT NOT NULL, normalized TEXT NOT NULL,
+                place TEXT NOT NULL, region TEXT NOT NULL DEFAULT '', district TEXT NOT NULL DEFAULT '',
+                lat REAL, lng REAL, accuracy INTEGER NOT NULL DEFAULT 0,
+                source TEXT NOT NULL, precision TEXT NOT NULL DEFAULT 'postcode-area'
+            );""")
+            conn.execute(
+                "INSERT INTO postal VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                ("GB", "GY1 1AA", "GY11AA", "St Peter Port", "Guernsey", "", 49.4555, -2.5368, 6, "geonames-postal", "postcode-area"),
+            )
+            conn.commit()
+            conn.close()
+
+            with PostcodeDirectory(path=temp_db) as d:
+                by_gg = d.search("GY1 1AA", country="GG")
+                self.assertEqual(by_gg["status"], "ok")
+                self.assertEqual(by_gg["matches"][0]["country"], "GG")
+                self.assertEqual(by_gg["matches"][0]["countryName"], "Guernsey")
+
+                unfiltered = d.search("GY1 1AA")
+                self.assertEqual(unfiltered["matches"][0]["country"], "GG")
+
+                near_gg = d.nearest(49.4555, -2.5368, country="GG")
+                self.assertEqual(near_gg["status"], "ok")
+                self.assertEqual(near_gg["matches"][0]["country"], "GG")
+        finally:
+            if os.path.exists(temp_db):
+                os.unlink(temp_db)
+
+    def test_25_cli_validate_resolves_country_names_and_aliases(self):
+        """25. CLI validate accepts country names and aliases like the Node CLI."""
+        proc = subprocess.run(
+            [sys.executable, "-m", "shadojus_postcodes", "validate", "K1A 0B1", "Canada", "--json"],
+            capture_output=True, text=True, cwd=str(PYTHON_DIR),
+        )
+        self.assertEqual(proc.returncode, 0, f"CLI stderr: {proc.stderr}, stdout: {proc.stdout}")
+        data = json.loads(proc.stdout)
+        self.assertTrue(data["valid"])
+        self.assertEqual(data["country"], "CA")
+
+    def test_26_parse_matches_js_country_format_detectors(self):
+        """26. parse() detects GH, BN, KZ, IR, KY, LC, and MS formats like src/grammar.mjs."""
+        cases = [
+            ("GA-183-8164", "GA-183-8164", "GH"),
+            ("KA1131", "KA1131", "BN"),
+            ("Z05H9K3", "Z05H9K3", "KZ"),
+            ("13145-13555", "13145-13555", "IR"),
+            ("KY1-1001", "KY1-1001", "KY"),
+            ("LC04 101", "LC04 101", "LC"),
+            ("MSR 1110", "MSR 1110", "MS"),
+        ]
+        for raw, expected_code, expected_cc in cases:
+            res = parse(raw)
+            self.assertEqual(res["code"], expected_code, raw)
+            self.assertEqual(res["countryHint"], expected_cc, raw)
+            self.assertFalse(res["weak"], raw)
+
 
 if __name__ == "__main__":
     unittest.main()

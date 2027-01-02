@@ -399,12 +399,15 @@ def distance_km(lat1, lng1, lat2, lng2):
     return 12742.0 * math.asin(min(1.0, math.sqrt(x * x + math.cos(lat1 * r) * math.cos(lat2 * r) * y * y)))
 
 
+_CROWN_DEPENDENCIES = {"GY": "GG", "JE": "JE", "IM": "IM"}
+
+
 def _crown_country(row):
     if row.get("country") == "GB":
         code_norm = row.get("normalized") or normalise(row.get("code", ""))
         if re.match(r"^(?:GY|JE|IM)\d", code_norm):
             row = dict(row)
-            row["country"] = code_norm[:2]
+            row["country"] = _CROWN_DEPENDENCIES[code_norm[:2]]
     return row
 
 
@@ -546,6 +549,13 @@ _DETECTORS = [
     {"cls": "distinct", "shape": "extended", "kind": "mt-full", "mt": True, "re": re.compile(rf"{_B_BEFORE}([A-Z]{{3}}) ?\d{{4}}{_B_AFTER}", re.I | re.U)},
     {"cls": "distinct", "shape": "full", "nl": True, "re": re.compile(rf"{_B_BEFORE}\d{{4}} ?([A-Z]{{2}}){_B_AFTER}", re.I | re.U)},
     {"cls": "distinct", "shape": "full", "glued": True, "re": re.compile(rf"{_B_BEFORE}(?:(AD|HT|LV|MD|AZ|AI|L)(?: ?{_DASH} ?| )?(\d{{3,4}})|(BB|VG)(\d{{4,5}})|NRU ?68){_B_AFTER}", re.I | re.U)},
+    {"cls": "distinct", "shape": "full", "hint": "GH", "upper": True, "notPrefixed": True, "soft": True, "re": re.compile(rf"{_B_BEFORE}([ABCEGNUVWX][A-Z]){_DASH}(\d{{3,4}})(?:{_DASH}\d{{4}})?{_B_AFTER}", re.U)},
+    {"cls": "distinct", "shape": "full", "hint": "BN", "upper": True, "notPrefixed": True, "spaced": ("BN",), "soft": True, "re": re.compile(rf"{_B_BEFORE}(B[A-U]|K[A-D]|P[A-E]|T[A-H])( ?\d{{4}}){_B_AFTER}", re.U)},
+    {"cls": "distinct", "shape": "full", "hint": "KZ", "upper": True, "soft": True, "re": re.compile(rf"{_B_BEFORE}[A-Z]\d{{2}}[A-Z]\d[A-Z]\d{_B_AFTER}", re.U)},
+    {"cls": "distinct", "shape": "full", "hint": "IR", "soft": True, "re": re.compile(rf"{_D_BEFORE}[13-9]{{5}}{_DASH}\d{{5}}{_D_AFTER}", re.U)},
+    {"cls": "distinct", "shape": "full", "hint": "KY", "re": re.compile(rf"{_B_BEFORE}KY\d{_DASH}\d{{4}}{_B_AFTER}", re.I | re.U)},
+    {"cls": "distinct", "shape": "full", "hint": "LC", "re": re.compile(rf"{_B_BEFORE}LC\d{{2}} ?\d{{3}}{_B_AFTER}", re.I | re.U)},
+    {"cls": "distinct", "shape": "full", "hint": "MS", "re": re.compile(rf"{_B_BEFORE}MSR ?1[1-3]\d0{_B_AFTER}", re.I | re.U)},
     {"cls": "distinct", "shape": "extended", "kind": "zip+4", "re": re.compile(rf"{_D_BEFORE}\d{{5}}{_DASH}\d{{4}}{_D_AFTER}", re.U)},
     {"cls": "distinct", "shape": "full", "re": re.compile(rf"{_D_BEFORE}(?:\d{{2}}{_DASH}\d{{3}}|\d{{3}}{_DASH}\d{{4}}|\d{{4}}{_DASH}\d{{3}}|\d{{5}}{_DASH}\d{{3}}){_D_AFTER}", re.U)},
     {"cls": "distinct", "shape": "full", "re": re.compile(r"(?<!\d)(?<!\d-)\d{3} \d{2}(?![ -]?\d)", re.U)},
@@ -605,6 +615,19 @@ def _blank(text, ranges):
     return "".join(chars)
 
 
+def _prefixed_reading(text, at, letters):
+    lst = _PREFIXES.get(str(letters).upper(), [])
+    if not lst:
+        return False
+    m = re.match(r"^[\dA-Za-z -]{1,12}", text[at:])
+    tail = m.group(0) if m else ""
+    for n in range(len(tail), 0, -1):
+        piece = tail[:n].strip()
+        if piece and any(plausible(piece, cc) for cc in lst):
+            return True
+    return False
+
+
 def _tokens(text):
     return [{"start": m.start(), "end": m.end(), "text": m.group(0)} for m in _TOKEN_RE.finditer(text)]
 
@@ -647,6 +670,18 @@ def parse(raw):
                     continue
                 hit["nlLower"] = letters != letters.upper()
                 hit["nlWord"] = letters != letters.upper() and letters != letters.lower()
+            if det.get("upper") and match_raw != match_raw.upper():
+                continue
+            if det.get("spaced") and re.match(r"^\s", m.group(2)) and m.group(1) not in det["spaced"]:
+                continue
+            if det.get("notPrefixed") and _prefixed_reading(text, start + match_raw.find(m.group(2), len(m.group(1))), m.group(1)):
+                continue
+            if det.get("hint"):
+                if not plausible(match_raw, det["hint"]):
+                    continue
+                hit["code"] = spelled(match_raw)
+                hit["hints"] = [det["hint"]]
+                hit["hintSource"] = "format"
             if det.get("glued"):
                 letters = m.group(1) or m.group(3)
                 digits = m.group(2) if m.group(1) else m.group(4)

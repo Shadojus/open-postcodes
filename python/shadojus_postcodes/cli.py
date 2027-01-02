@@ -3,7 +3,7 @@
 import argparse
 import json
 import sys
-from .client import PostcodeDirectory, validate, parse
+from .client import PostcodeDirectory, country_code, validate, parse
 
 
 def main(args=None):
@@ -64,7 +64,8 @@ def main(args=None):
     db_path = getattr(parsed, "db", None)
 
     if parsed.command == "validate":
-        res = validate(parsed.code, parsed.country)
+        cc = country_code(parsed.country) or parsed.country
+        res = validate(parsed.code, cc)
         if json_mode:
             print(json.dumps(res, indent=2))
         else:
